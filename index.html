@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برنامج الرواتب والحوافز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       إعدادات الأساس والثيم الأسود عالي التباين
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #090b0f;
+      color: #f8fafc;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* =====================================================================
+       الشريط العلوي والتبويبات
+       ===================================================================== */
+    .site-header {
+      background: linear-gradient(135deg, #0d1118 0%, #151c29 60%, #0f1522 100%);
+      border-bottom: 1px solid #2a3346;
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #12161f;
+      border: 1px solid #2a3346;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .month-box input[type="month"] {
+      background-color: #090b0f;
+      color: #93c5fd;
+      border: 1px solid #374663;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .fb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #12161f;
+      border: 1px solid #2a3346;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .fb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #f59e0b;
+      display: inline-block;
+    }
+
+    .fb-badge.is-connected {
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    .fb-badge.is-connected .fb-dot {
+      background-color: #10b981;
+    }
+
+    .fb-badge.is-error {
+      border-color: #ef4444;
+      color: #f87171;
+    }
+
+    .fb-badge.is-error .fb-dot {
+      background-color: #ef4444;
+    }
+
+    .main-wrap {
+      padding: 20px 0 40px;
+      min-height: 75vh;
+    }
+
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background-color: #12161f;
+      border: 1px solid #2a3346;
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1 1 180px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #2a3346;
+      background-color: #1b2130;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: #242d40;
+      color: #ffffff;
+      border-color: #475878;
+    }
+
+    .tab-btn.is-active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: #60a5fa;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    /* =====================================================================
+       البطاقات والشبكات والحقول والأزرار
+       ===================================================================== */
+    .card {
+      background-color: #12161f;
+      border: 1px solid #2a3346;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    .card-elevated {
+      background-color: #1b2130;
+      border: 1px solid #323e54;
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .tier-card {
+      background-color: #1b2130;
+      border: 1px solid #323e54;
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .tier-header {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #93c5fd;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2e3950;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 820px) {
+      .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .kpi-card {
+      background-color: #1b2130;
+      border: 1px solid #2e3950;
+      border-radius: 13px;
+      padding: 15px 16px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .kpi-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .input-box,
+    .select-box {
+      width: 100%;
+      background-color: #090b0f;
+      color: #ffffff;
+      border: 1px solid #374663;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .input-box:focus,
+    .select-box:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
+    }
+
+    .computed-box {
+      background-color: #090b0f;
+      border: 1px solid #2f3d57;
+      border-radius: 9px;
+      padding: 9px 11px;
+      min-height: 39px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #34d399;
+    }
+
+    .computed-box.blue {
+      color: #93c5fd;
+    }
+
+    .computed-box.amber {
+      color: #fbbf24;
+    }
+
+    .formula-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background-color: #1b2130;
+      border: 1px solid #2e3950;
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    .btn-primary { background-color: #2563eb; border-color: #3b82f6; color: #ffffff; }
+    .btn-primary:hover { background-color: #1d4ed8; }
+
+    .btn-success { background-color: #059669; border-color: #10b981; color: #ffffff; }
+    .btn-success:hover { background-color: #047857; }
+
+    .btn-info { background-color: #0284c7; border-color: #38bdf8; color: #ffffff; }
+    .btn-info:hover { background-color: #0369a1; }
+
+    .btn-warning { background-color: #d97706; border-color: #f59e0b; color: #ffffff; }
+    .btn-warning:hover { background-color: #b45309; }
+
+    .btn-danger { background-color: #dc2626; border-color: #ef4444; color: #ffffff; }
+    .btn-danger:hover { background-color: #b91c1c; }
+
+    .btn-neutral { background-color: #1b2130; border-color: #374663; color: #f8fafc; }
+    .btn-neutral:hover { background-color: #263045; }
+
+    /* =====================================================================
+       الجداول والصفوف الأفقية داخل كارت الموظف
+       ===================================================================== */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #2a3346;
+      border-radius: 11px;
+      background-color: #090b0f;
+    }
+
+    table.sys-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      min-width: 820px;
+    }
+
+    table.sys-table thead th {
+      background-color: #1b2130;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 10px;
+      border-bottom: 1px solid #323e54;
+      white-space: nowrap;
+    }
+
+    table.sys-table tbody td {
+      background-color: #12161f;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-bottom: 1px solid #222a3b;
+      vertical-align: middle;
+    }
+
+    table.sys-table tbody tr:hover td {
+      background-color: #171d29;
+    }
+
+    table.sys-table tfoot td {
+      background-color: #1b2130;
+      color: #93c5fd;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 10px;
+      border-top: 2px solid #374663;
+      white-space: nowrap;
+    }
+
+    .att-hint {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-top: 3px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .att-notice {
+      background: #1a1508;
+      border: 1px solid #7c5e10;
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    .mini-input {
+      width: 96px;
+      background-color: #090b0f;
+      color: #ffffff;
+      border: 1px solid #374663;
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .mini-input:focus {
+      border-color: #60a5fa;
+    }
+
+    .mini-input.wide {
+      width: 140px;
+    }
+
+    .emp-name-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      color: #60a5fa;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .emp-name-btn:hover {
+      color: #93c5fd;
+    }
+
+    .inline-card-box {
+      margin-top: 8px;
+      background-color: #1b2130;
+      border: 1px solid #384661;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    /* =====================================================================
+       الرسوم البيانية البسيطة المدمجة (بدون مكتبات خارجية)
+       ===================================================================== */
+    .bar-row {
+      margin-bottom: 12px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background-color: #090b0f;
+      border: 1px solid #2a3346;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* =====================================================================
+       النوافذ المنبثقة والتنبيهات والطباعة
+       ===================================================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 6, 10, 0.82);
+      z-index: 70;
+      padding: 16px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 1180px;
+      background-color: #12161f;
+      border: 1px solid #374663;
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 24px auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-head {
+      background-color: #1b2130;
+      border-bottom: 1px solid #2e3950;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .modal-foot {
+      background-color: #0d1017;
+      border-top: 1px solid #2a3346;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 400px;
+    }
+
+    .toast-msg {
+      background-color: #1b2130;
+      border: 1px solid #10b981;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toast-msg.error { border-color: #ef4444; }
+    .toast-msg.info  { border-color: #60a5fa; }
+
+    .print-clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    .print-clean-table th,
+    .print-clean-table td {
+      border: 1px solid #334155;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background-color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .print-clean-table th {
+      background-color: #e2e8f0;
+      font-weight: 900;
+    }
+
+    .site-footer {
+      border-top: 1px solid #2a3346;
+      background-color: #0d1017;
+      padding: 14px 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    #print-target {
+      display: none;
+    }
+
+    .a4-print-sheet {
+      background-color: #ffffff;
+      color: #0f172a;
+      padding: 12px;
+    }
+
+    .a4-print-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .a4-print-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .a4-print-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin: 2px 0 0;
+    }
+
+    .a4-section-box {
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background-color: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .a4-section-heading {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #0f172a;
+      background-color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+    }
+
+    .a4-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .a4-kpi-item {
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background-color: #f8fafc;
+    }
+
+    .a4-kpi-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .a4-kpi-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .a4-tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .a4-tier-box {
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      padding: 8px 10px;
+      background-color: #ffffff;
+    }
+
+    .a4-tier-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #0f172a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .a4-kv-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      .no-print,
+      .site-header,
+      .site-footer,
+      .toast-container,
+      .modal-overlay {
+        display: none !important;
+      }
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        overflow: visible !important;
+      }
+      body.is-printing-sheet > .main-wrap {
+        display: none !important;
+      }
+      body.is-printing-sheet #print-target {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+      #print-target .a4-print-sheet {
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      #print-target .table-scroll {
+        overflow: visible !important;
+        border: none !important;
+      }
+      #print-target table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        text-align: right !important;
+      }
+      #print-target th,
+      #print-target td {
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+        background-color: #ffffff !important;
+        padding: 4px 4px !important;
+        font-size: 9px !important;
+        line-height: 1.35 !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+      #print-target th {
+        background-color: #e2e8f0 !important;
+        font-weight: 900 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- شريط علوي ثابت -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <div>
+        <h1 class="brand-title">برنامج الرواتب والحوافز</h1>
+        <p class="brand-sub">إدارة الموظفين، شرائح المبيعات والحوافز، كروت الأشهر، وسجل الرواتب العام</p>
+      </div>
+      <div class="header-controls">
+        <div class="fb-badge" id="firebase-status-badge" title="حالة الاتصال بقاعدة بيانات Firebase Realtime Database">
+          <span class="fb-dot"></span>
+          <span id="firebase-status-text">Firebase: جاري الاتصال...</span>
+        </div>
+        <div class="month-box">
+          <span>شهر العمل:</span>
+          <input type="month" id="current-month-input" />
+        </div>
+        <button type="button" class="btn btn-success btn-sm" id="btn-top-save-add">حفظ وإضافة</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-top-print">طباعة الجدول</button>
+        <button type="button" class="btn btn-neutral btn-sm" id="btn-top-reset">استعادة الافتراضي</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-wrap">
+    <div class="container">
+      <!-- شريط التبويبات الأربع -->
+      <nav class="tabs-nav no-print" role="tablist" aria-label="تبويبات النظام">
+        <button type="button" class="tab-btn is-active" data-tab="dashboard" role="tab" aria-selected="true">
+          <span>لوحة التحكم والتحليل</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="employees" role="tab" aria-selected="false">
+          <span>الموظفون</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="payroll" role="tab" aria-selected="false">
+          <span>الرواتب والحوافز</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false">
+          <span>سجل الرواتب</span>
+        </button>
+      </nav>
+
+      <!-- ===================================================================
+           التبويب 1: لوحة التحكم والتحليل
+           =================================================================== -->
+      <section id="panel-dashboard" class="tab-panel is-active" role="tabpanel">
+        <div class="grid-4">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي المبيعات</div>
+            <div class="kpi-value" id="kpi-total-sales">0.00</div>
+            <div class="kpi-note" id="kpi-sales-note">شريحة 1 + شريحة 2</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي الحوافز</div>
+            <div class="kpi-value" id="kpi-total-incentives">0.00</div>
+            <div class="kpi-note" id="kpi-incentives-note">1.8% + 1%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">سعر السهم الواحد</div>
+            <div class="kpi-value" id="kpi-unit-share">0.000</div>
+            <div class="kpi-note">مجموع الحوافز ÷ 190</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي صافي الرواتب</div>
+            <div class="kpi-value" id="kpi-total-net">0.00</div>
+            <div class="kpi-note" id="kpi-emp-count-note">0 موظف</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card" style="margin-bottom:0;">
+            <h2 class="card-title">مقارنة صافي الرواتب بالراتب القديم</h2>
+            <div id="chart-salary-bars"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h2 class="card-title">توزيع الاستقطاعات والرواتب</h2>
+            <div id="chart-deductions-bars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span>جدول المؤشرات التحليلية</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-dash-print-table">طباعة الجدول</button>
+          </h2>
+          <div class="table-scroll">
+            <table class="sys-table">
+              <thead>
+                <tr>
+                  <th>البند</th>
+                  <th>المعادلة المعتمدة</th>
+                  <th>القيمة الحالية</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           التبويب 2: الموظفون
+           =================================================================== -->
+      <section id="panel-employees" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <h2 class="card-title">إضافة موظف جديد</h2>
+          <div class="att-notice" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <span id="hr-import-status">جاري تحميل أسماء الموظفين من الموارد البشرية...</span>
+            <button type="button" class="btn btn-info btn-sm" id="btn-import-hr">استيراد الأسماء الجديدة من الموارد البشرية</button>
+          </div>
+          <form id="add-employee-form" class="grid-4" style="margin-bottom:0;">
+            <div class="field">
+              <label class="field-label" for="emp-name">الاسم الثلاثي *</label>
+              <input type="text" id="emp-name" class="input-box" list="hr-employees-list" autocomplete="off" placeholder="اكتب الاسم أو اختره من قائمة الموارد البشرية" required />
+              <datalist id="hr-employees-list"></datalist>
+            </div>
+            <div class="field">
+              <label class="field-label" for="emp-role">العنوان الوظيفي *</label>
+              <input type="text" id="emp-role" class="input-box" placeholder="مثال: مندوب مبيعات" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="emp-shares">عدد الأسهم *</label>
+              <input type="number" id="emp-shares" class="input-box" min="0" step="1" placeholder="مثال: 25" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="emp-base-salary">الراتب الاسمي *</label>
+              <input type="number" id="emp-base-salary" class="input-box" min="0" step="0.01" placeholder="مثال: 600" required />
+            </div>
+            <div style="grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+              <button type="submit" class="btn btn-success">إضافة الموظف</button>
+              <button type="button" class="btn btn-neutral" id="btn-clear-emp-form">تفريغ الحقول</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span>قائمة الموظفين (اضغط على الاسم لعرض التفاصيل الأفقية أو «كارت الموظف» لإدارة الأشهر)</span>
+            <span class="formula-tag" id="employees-total-badge">إجمالي الأسهم: 0</span>
+          </h2>
+          <div class="table-scroll">
+            <table class="sys-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الاسم الثلاثي</th>
+                  <th>العنوان الوظيفي</th>
+                  <th>عدد الأسهم</th>
+                  <th>الراتب الاسمي</th>
+                  <th>مبلغ الحوافز الحالي</th>
+                  <th class="no-print">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="employees-tbody"></tbody>
+              <tfoot id="employees-tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           التبويب 3: الرواتب والحوافز
+           =================================================================== -->
+      <section id="panel-payroll" class="tab-panel" role="tabpanel">
+        <div class="att-notice" id="attendance-notice">جاري الاتصال بسجلات الغياب والعقوبات...</div>
+        <div class="card">
+          <h2 class="card-title">
+            <span>حسابات المبيعات والحوافز وسعر السهم</span>
+            <span class="formula-tag">سعر السهم الواحد = مجموع الحوافز ÷ 190</span>
+          </h2>
+
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="field">
+              <label class="field-label" for="total-sales-input">المبيعات الكلية (إدخال يدوي)</label>
+              <input type="number" id="total-sales-input" class="input-box" step="0.01" min="0" />
+            </div>
+            <div class="field">
+              <label class="field-label">سعر السهم الواحد</label>
+              <div class="computed-box blue">
+                <span id="unit-share-price-val">0.000</span>
+                <span class="formula-tag">مجموع الحوافز ÷ 190</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">مجموع الحوافز (الشريحتان)</label>
+              <div class="computed-box">
+                <span id="combined-incentives-val">0.00</span>
+                <span class="formula-tag">حوافز 1 + حوافز 2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- الشريحة الأولى -->
+            <div class="tier-card">
+              <div class="tier-header">الشريحة الأولى — الكمية المباعة لغاية 3000</div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="field">
+                  <label class="field-label" for="tier1-qty-input">الكمية المباعة لغاية 3000 (قابلة للتغيير)</label>
+                  <input type="number" id="tier1-qty-input" class="input-box" step="0.01" min="0" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="tier1-rate-input">معدل البيع (قابل للتغيير)</label>
+                  <input type="number" id="tier1-rate-input" class="input-box" step="0.001" min="0" />
+                </div>
+                <div class="field">
+                  <label class="field-label">إجمالي المبيعات</label>
+                  <div class="computed-box blue">
+                    <span id="tier1-sales-val">0.00</span>
+                    <span class="formula-tag">الكمية × معدل البيع</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">الحوافز (1.8%)</label>
+                  <div class="computed-box">
+                    <span id="tier1-incentive-val">0.00</span>
+                    <span class="formula-tag">إجمالي المبيعات × 1.8%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- الشريحة الثانية -->
+            <div class="tier-card">
+              <div class="tier-header">الكمية المباعة أكثر من 3000</div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="field">
+                  <label class="field-label">الكمية المباعة أكثر من 3000</label>
+                  <div class="computed-box amber">
+                    <span id="tier2-qty-val">0.00</span>
+                    <span class="formula-tag">إجمالي الكميات المباعة - 3000</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="tier2-rate-input">معدل البيع (قابل للتغيير)</label>
+                  <input type="number" id="tier2-rate-input" class="input-box" step="0.001" min="0" />
+                </div>
+                <div class="field">
+                  <label class="field-label">إجمالي المبيعات</label>
+                  <div class="computed-box blue">
+                    <span id="tier2-sales-val">0.00</span>
+                    <span class="formula-tag">الكمية × معدل البيع</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">الحوافز (1%)</label>
+                  <div class="computed-box">
+                    <span id="tier2-incentive-val">0.00</span>
+                    <span class="formula-tag">إجمالي المبيعات × 1%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span>جدول الرواتب والحوافز التفصيلي</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-success btn-sm" id="btn-payroll-save-add">حفظ وإضافة</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-payroll-print">طباعة الجدول</button>
+            </div>
+          </h2>
+
+          <div class="table-scroll">
+            <table class="sys-table">
+              <thead>
+                <tr>
+                  <th>الاسم الثلاثي</th>
+                  <th>مبلغ الحوافز</th>
+                  <th>الراتب الاسمي</th>
+                  <th>الراتب الكلي</th>
+                  <th>الراتب القديم</th>
+                  <th>عدد أيام العمل</th>
+                  <th>راتب أيام العمل</th>
+                  <th>الضمان الاجتماعي</th>
+                  <th>السلف</th>
+                  <th>العقوبة</th>
+                  <th>صافي الراتب</th>
+                  <th>الملاحظات</th>
+                  <th>التوقيع</th>
+                </tr>
+              </thead>
+              <tbody id="payroll-tbody"></tbody>
+              <tfoot id="payroll-tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           التبويب 4: سجل الرواتب
+           =================================================================== -->
+      <section id="panel-history" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <h2 class="card-title">
+            <span>سجل الرواتب العام والفلترة حسب الشهر والسنة</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-success btn-sm" id="btn-history-save-current">حفظ وإضافة الشهر الحالي</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-history-print">طباعة الجدول</button>
+            </div>
+          </h2>
+
+          <div class="grid-4" style="margin-bottom:14px;">
+            <div class="field">
+              <label class="field-label" for="filter-month">الشهر</label>
+              <select id="filter-month" class="select-box">
+                <option value="ALL">كل الأشهر</option>
+                <option value="01">يناير (01)</option>
+                <option value="02">فبراير (02)</option>
+                <option value="03">مارس (03)</option>
+                <option value="04">أبريل (04)</option>
+                <option value="05">مايو (05)</option>
+                <option value="06">يونيو (06)</option>
+                <option value="07">يوليو (07)</option>
+                <option value="08">أغسطس (08)</option>
+                <option value="09">سبتمبر (09)</option>
+                <option value="10">أكتوبر (10)</option>
+                <option value="11">نوفمبر (11)</option>
+                <option value="12">ديسمبر (12)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="filter-year">السنة</label>
+              <select id="filter-year" class="select-box">
+                <option value="ALL">كل السنوات</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="filter-search">بحث بالاسم</label>
+              <input type="text" id="filter-search" class="input-box" placeholder="ابحث باسم الموظف..." />
+            </div>
+            <div class="field">
+              <label class="field-label">إجمالي صافي المعروض</label>
+              <div class="computed-box">
+                <span id="history-filtered-net">0.00</span>
+                <span class="formula-tag" id="history-filtered-count">0 سجل</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="sys-table">
+              <thead>
+                <tr>
+                  <th>الشهر/السنة</th>
+                  <th>الاسم الثلاثي</th>
+                  <th>عدد الأسهم</th>
+                  <th>مبلغ الحوافز</th>
+                  <th>الراتب الاسمي</th>
+                  <th>الراتب الكلي</th>
+                  <th>الراتب القديم</th>
+                  <th>أيام العمل</th>
+                  <th>راتب أيام العمل</th>
+                  <th>الضمان</th>
+                  <th>السلف</th>
+                  <th>العقوبة</th>
+                  <th>صافي الراتب</th>
+                  <th>الملاحظات</th>
+                  <th class="no-print">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+              <tfoot id="history-tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <span>نظام الرواتب والحوافز — حفظ تلقائي فوري ومعادلات مترابطة ومزامنة Firebase</span>
+      <span id="footer-status">جاهز</span>
+    </div>
+  </footer>
+
+  <!-- نافذة كارت الموظف التفصيلي (جدول أفقي للأشهر + تعديل/حذف/طباعة) -->
+  <div id="emp-card-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="emp-card-title" style="font-size:16px;font-weight:900;color:#ffffff;">كارت الموظف</div>
+          <div id="emp-card-sub" style="font-size:12px;color:#cbd5e1;">سجل الأشهر بصيغة جدول أفقي</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-print-all-emp-rows">طباعة كل الصفوف (A4)</button>
+          <button type="button" class="btn btn-neutral btn-sm" id="btn-close-emp-card">إغلاق ✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="table-scroll">
+          <table class="sys-table" style="min-width:1250px;">
+            <thead>
+              <tr>
+                <th>الشهر/السنة</th>
+                <th>الاسم الثلاثي</th>
+                <th>العنوان الوظيفي</th>
+                <th>عدد الأسهم</th>
+                <th>سعر السهم</th>
+                <th>مبلغ الحوافز</th>
+                <th>الراتب الاسمي</th>
+                <th>الراتب الكلي</th>
+                <th>الراتب القديم</th>
+                <th>أيام العمل</th>
+                <th>راتب أيام العمل</th>
+                <th>الضمان الاجتماعي</th>
+                <th>السلف</th>
+                <th>العقوبة</th>
+                <th>صافي الراتب</th>
+                <th>الملاحظات</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="emp-card-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل سجل شهري -->
+  <div id="edit-row-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-head">
+        <div id="edit-row-title" style="font-size:15px;font-weight:900;color:#ffffff;">تعديل بيانات الشهر</div>
+        <button type="button" class="btn btn-neutral btn-sm" id="btn-close-edit-row">✕</button>
+      </div>
+      <form id="edit-row-form" class="modal-body">
+        <div class="grid-3" style="gap:12px;">
+          <div class="field">
+            <label class="field-label" for="edit-month-year">الشهر/السنة (YYYY-MM)</label>
+            <input type="text" id="edit-month-year" class="input-box" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-shares">عدد الأسهم</label>
+            <input type="number" id="edit-shares" class="input-box" step="1" min="0" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-share-price">سعر السهم</label>
+            <input type="number" id="edit-share-price" class="input-box" step="0.001" min="0" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-base-salary">الراتب الاسمي</label>
+            <input type="number" id="edit-base-salary" class="input-box" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-prev-salary">الراتب القديم</label>
+            <input type="number" id="edit-prev-salary" class="input-box" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-work-days">عدد أيام العمل</label>
+            <input type="number" id="edit-work-days" class="input-box" step="1" min="0" max="31" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-social">الضمان الاجتماعي</label>
+            <input type="number" id="edit-social" class="input-box" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-advance">السلف</label>
+            <input type="number" id="edit-advance" class="input-box" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-penalty">العقوبة</label>
+            <input type="number" id="edit-penalty" class="input-box" step="0.01" min="0" required />
+          </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label class="field-label" for="edit-notes">الملاحظات</label>
+            <input type="text" id="edit-notes" class="input-box" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button type="button" class="btn btn-neutral btn-sm" id="btn-cancel-edit-row">إلغاء</button>
+          <button type="submit" class="btn btn-success btn-sm">حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الطباعة المنسقة -->
+  <div id="print-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="print-modal-title" style="font-size:16px;font-weight:900;color:#ffffff;">معاينة الطباعة</div>
+          <div id="print-modal-sub" style="font-size:12px;color:#cbd5e1;">جدول منسق جاهز للطباعة</div>
+        </div>
+        <button type="button" class="btn btn-neutral btn-sm" id="btn-close-print-modal">إغلاق ✕</button>
+      </div>
+      <div class="modal-body" style="background-color:#ffffff;color:#0f172a;">
+        <div class="table-scroll" style="background-color:#ffffff;border-color:#64748b;">
+          <div id="print-modal-body"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-neutral btn-sm" id="btn-close-print-modal-2">إغلاق</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-print-now">طباعة الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- حاوية التنبيهات -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- هدف الطباعة الفعلي -->
+  <div id="print-target"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'payroll_system_v4_data';
+      const FIREBASE_DB_PATH = 'payroll_system_v4';
+      const SHARE_DENOMINATOR = 190;
+      const WORK_DAYS_BASE = 30;
+      const TIER1_RATE = 0.018;
+      const TIER2_RATE = 0.01;
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDUSHrfubJiCzxYGCkCIEfiTOECjZozWqk",
+        authDomain: "saad-2f141.firebaseapp.com",
+        databaseURL: "https://saad-2f141-default-rtdb.firebaseio.com",
+        projectId: "saad-2f141",
+        storageBucket: "saad-2f141.firebasestorage.app",
+        messagingSenderId: "964857070989",
+        appId: "1:964857070989:web:32074051c9427f9cee69c4",
+        measurementId: "G-GN2BN31FDH"
+      };
+
+      let db = null;
+      let dbRef = null;
+      let isApplyingRemoteUpdate = false;
+      let firebaseSyncTimer = null;
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        dbRef = ref(db, FIREBASE_DB_PATH);
+        try {
+          getAnalytics(app);
+        } catch (analyticsErr) {
+          // تجاهل أخطاء Analytics في البيئات غير المدعومة
+        }
+      } catch (fbInitErr) {
+        updateFirebaseBadge('error', 'Firebase: خطأ في التهيئة');
+      }
+
+      let memoryState = null;
+
+      /* =====================================================================
+         ربط سجلات الغياب والعقوبات (من برنامج الحضور والغياب) بالرواتب
+         المصدر: Firebase  ->  records   (name, date, status, penaltyAmount)
+         ===================================================================== */
+      const ATTENDANCE_DB_PATH = 'records';
+      // هل تُخصم أيام العقوبة أيضاً من أيام العمل؟ (افتراضياً: لا، العقوبة تُخصم كمبلغ فقط)
+      const PENALTY_DEDUCTS_DAY = false;
+      let attendanceRecords = [];
+      let attendanceLoaded = false;
+      let hrEmployees = [];
+      let undoSnapshot = null;
+      let activeCardEmpId = null;
+      let editContext = null;
+      const expandedRows = {};
+
+      function updateFirebaseBadge(status, label) {
+        const badge = document.getElementById('firebase-status-badge');
+        const textEl = document.getElementById('firebase-status-text');
+        if (badge) {
+          badge.classList.remove('is-connected', 'is-error');
+          if (status === 'connected') badge.classList.add('is-connected');
+          if (status === 'error') badge.classList.add('is-error');
+        }
+        if (textEl && label) {
+          textEl.textContent = label;
+        }
+      }
+
+      function getCurrentYM() {
+        try {
+          const d = new Date();
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          return y + '-' + m;
+        } catch (err) {
+          return '2026-12';
+        }
+      }
+
+      function num(val, fallback) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : (fallback !== undefined ? fallback : 0);
+      }
+
+      function fmt(val, decimals) {
+        const d = decimals !== undefined ? decimals : 2;
+        const n = num(val, 0);
+        try {
+          return n.toLocaleString('en-US', {
+            minimumFractionDigits: d,
+            maximumFractionDigits: d
+          });
+        } catch (err) {
+          return n.toFixed(d);
+        }
+      }
+
+      function esc(str) {
+        return String(str === undefined || str === null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix) {
+        return (prefix || 'id_') + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function computeHistoryItemTotals(item, fallbackSharePrice) {
+        const shares = Math.max(0, num(item.shares, 0));
+        const sharePrice = item.sharePrice !== undefined ? Math.max(0, num(item.sharePrice, 0)) : Math.max(0, num(fallbackSharePrice, 0));
+        const incentiveAmount = item.incentiveAmount !== undefined && item.sharePrice === undefined
+          ? Math.max(0, num(item.incentiveAmount, 0))
+          : shares * sharePrice;
+        const baseSalary = Math.max(0, num(item.baseSalary, 0));
+        const grossSalary = baseSalary + incentiveAmount;
+        const prevSalary = Math.max(0, num(item.prevSalary, 0));
+        const workDays = Math.max(0, num(item.workDays, 30));
+        const workDaysSalary = (grossSalary / WORK_DAYS_BASE) * workDays;
+        const socialSecurity = Math.max(0, num(item.socialSecurity, 0));
+        const advance = Math.max(0, num(item.advance, 0));
+        const penalty = Math.max(0, num(item.penalty, 0));
+        const netSalary = workDaysSalary - socialSecurity - advance - penalty;
+
+        return {
+          id: item.id || uid('hist_'),
+          monthYear: item.monthYear || getCurrentYM(),
+          name: item.name || '',
+          role: item.role || '—',
+          shares: shares,
+          sharePrice: sharePrice,
+          incentiveAmount: incentiveAmount,
+          baseSalary: baseSalary,
+          grossSalary: grossSalary,
+          prevSalary: prevSalary,
+          workDays: workDays,
+          workDaysSalary: workDaysSalary,
+          socialSecurity: socialSecurity,
+          advance: advance,
+          penalty: penalty,
+          netSalary: netSalary,
+          notes: item.notes || ''
+        };
+      }
+
+      function createDefaultState() {
+        const ym = getCurrentYM();
+        return {
+          currentMonth: ym,
+          activeTab: 'dashboard',
+          sales: {
+            totalSales: 5659,
+            tier1Qty: 3000,
+            tier1Rate: 104.801,
+            tier2Rate: 104.801
+          },
+          employees: [
+            {
+              id: 'emp_1',
+              name: 'علي حسن كاظم',
+              role: 'مشرف مبيعات',
+              shares: 45,
+              baseSalary: 750,
+              prevSalary: 720,
+              workDays: 30,
+              socialSecurity: 40,
+              advance: 50,
+              penalty: 0,
+              notes: 'ملتزم بالأهداف الشهرية',
+              signature: '',
+              monthlyHistory: []
+            },
+            {
+              id: 'emp_2',
+              name: 'نور الهدى محمد',
+              role: 'محاسبة رواتب',
+              shares: 35,
+              baseSalary: 680,
+              prevSalary: 680,
+              workDays: 30,
+              socialSecurity: 35,
+              advance: 0,
+              penalty: 0,
+              notes: '',
+              signature: '',
+              monthlyHistory: []
+            },
+            {
+              id: 'emp_3',
+              name: 'مصطفى كريم جاسم',
+              role: 'مندوب مبيعات',
+              shares: 40,
+              baseSalary: 600,
+              prevSalary: 590,
+              workDays: 28,
+              socialSecurity: 30,
+              advance: 25,
+              penalty: 10,
+              notes: 'غياب يومان بعذر',
+              signature: '',
+              monthlyHistory: []
+            }
+          ],
+          salaryHistory: []
+        };
+      }
+
+      function normalizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== 'object') return base;
+
+        const s = raw.sales && typeof raw.sales === 'object' ? raw.sales : {};
+        const totalSales = Math.max(0, num(s.totalSales, base.sales.totalSales));
+        const tier1Qty = Math.max(0, num(s.tier1Qty, base.sales.tier1Qty));
+        const tier1Rate = Math.max(0, num(s.tier1Rate, base.sales.tier1Rate));
+        const tier2Rate = Math.max(0, num(s.tier2Rate, base.sales.tier2Rate));
+
+        const tier1Sales = tier1Qty * tier1Rate;
+        const tier1Incentive = tier1Sales * TIER1_RATE;
+        const tier2Qty = Math.max(0, totalSales - tier1Qty);
+        const tier2Sales = tier2Qty * tier2Rate;
+        const tier2Incentive = tier2Sales * TIER2_RATE;
+        const totalIncentivesPool = tier1Incentive + tier2Incentive;
+        const unitSharePrice = totalIncentivesPool / SHARE_DENOMINATOR;
+
+        const rawEmps = Array.isArray(raw.employees)
+          ? raw.employees
+          : (raw.employees && typeof raw.employees === 'object' ? Object.values(raw.employees) : []);
+
+        const emps = rawEmps.length
+          ? rawEmps.map(function (e, idx) {
+              const rawHist = Array.isArray(e && e.monthlyHistory)
+                ? e.monthlyHistory
+                : (e && e.monthlyHistory && typeof e.monthlyHistory === 'object' ? Object.values(e.monthlyHistory) : []);
+              const hist = rawHist.map(function (h) {
+                return computeHistoryItemTotals(Object.assign({}, h, {
+                  name: (e && e.name) || h.name || '',
+                  role: (e && e.role) || h.role || '—'
+                }), unitSharePrice);
+              });
+              return {
+                id: (e && e.id) ? String(e.id) : ('emp_' + (idx + 1) + '_' + Date.now().toString(36)),
+                name: (e && e.name) ? String(e.name).trim() : ('موظف ' + (idx + 1)),
+                role: (e && e.role) ? String(e.role).trim() : 'موظف',
+                shares: Math.max(0, num(e && e.shares, 0)),
+                baseSalary: Math.max(0, num(e && e.baseSalary, 0)),
+                prevSalary: Math.max(0, num(e && e.prevSalary, 0)),
+                workDays: Math.max(0, num(e && e.workDays, 30)),
+                socialSecurity: Math.max(0, num(e && e.socialSecurity, 0)),
+                advance: Math.max(0, num(e && e.advance, 0)),
+                penalty: Math.max(0, num(e && e.penalty, 0)),
+                notes: (e && e.notes) ? String(e.notes) : '',
+                signature: (e && e.signature) ? String(e.signature) : '',
+                attSync: (e && e.attSync) ? String(e.attSync) : '',
+                monthlyHistory: hist
+              };
+            })
+          : base.employees;
+
+        const rawHistory = Array.isArray(raw.salaryHistory)
+          ? raw.salaryHistory
+          : (raw.salaryHistory && typeof raw.salaryHistory === 'object' ? Object.values(raw.salaryHistory) : []);
+
+        const history = rawHistory.map(function (h) {
+          return computeHistoryItemTotals(h || {}, unitSharePrice);
+        });
+
+        const validTabs = ['dashboard', 'employees', 'payroll', 'history'];
+        const activeTab = validTabs.indexOf(raw.activeTab) !== -1 ? raw.activeTab : 'dashboard';
+
+        return {
+          currentMonth: raw.currentMonth || getCurrentYM(),
+          activeTab: activeTab,
+          sales: {
+            totalSales: totalSales,
+            tier1Qty: tier1Qty,
+            tier1Rate: tier1Rate,
+            tier2Rate: tier2Rate
+          },
+          employees: emps,
+          salaryHistory: history
+        };
+      }
+
+      function loadState() {
+        try {
+          if (window.localStorage) {
+            const rawStr = window.localStorage.getItem(STORAGE_KEY);
+            if (rawStr) {
+              const parsed = JSON.parse(rawStr);
+              const norm = normalizeState(parsed);
+              memoryState = norm;
+              return norm;
+            }
+          }
+        } catch (err) {
+          // استخدام الذاكرة المؤقتة عند تعذر الوصول إلى localStorage
+        }
+        if (memoryState) return memoryState;
+        memoryState = createDefaultState();
+        return memoryState;
+      }
+
+      function pushToFirebase(nextState) {
+        if (!dbRef || isApplyingRemoteUpdate) return;
+        clearTimeout(firebaseSyncTimer);
+        updateFirebaseBadge('syncing', 'Firebase: جاري المزامنة...');
+        firebaseSyncTimer = setTimeout(function () {
+          set(dbRef, nextState)
+            .then(function () {
+              updateFirebaseBadge('connected', 'Firebase: متصل ومزامن');
+            })
+            .catch(function () {
+              updateFirebaseBadge('error', 'Firebase: تعذر المزامنة');
+            });
+        }, 120);
+      }
+
+      function saveState(nextState, skipFirebase) {
+        try {
+          memoryState = nextState;
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+          }
+        } catch (err) {
+          // تجاهل أخطاء التخزين لتفادي توقف التطبيق
+        }
+        if (!skipFirebase) {
+          pushToFirebase(nextState);
+        }
+      }
+
+      function subscribeToFirebase() {
+        if (!dbRef) return;
+        onValue(
+          dbRef,
+          function (snapshot) {
+            updateFirebaseBadge('connected', 'Firebase: متصل ومزامن');
+            if (!snapshot.exists()) {
+              set(dbRef, state).catch(function () {});
+              return;
+            }
+            const remoteData = snapshot.val();
+            const normalizedRemote = normalizeState(remoteData);
+            const currentSerialized = JSON.stringify(state);
+            const remoteSerialized = JSON.stringify(normalizedRemote);
+
+            if (currentSerialized !== remoteSerialized) {
+              isApplyingRemoteUpdate = true;
+              state = normalizedRemote;
+              memoryState = normalizedRemote;
+              try {
+                if (window.localStorage) {
+                  window.localStorage.setItem(STORAGE_KEY, remoteSerialized);
+                }
+              } catch (err) {}
+              setActiveTab(state.activeTab || 'dashboard', false);
+              renderAll();
+              isApplyingRemoteUpdate = false;
+              if (syncAttendanceToState()) {
+                saveState(state);
+                renderAll();
+              }
+            }
+          },
+          function () {
+            updateFirebaseBadge('error', 'Firebase: تحقق من الصلاحيات');
+          }
+        );
+      }
+
+      let state = loadState();
+
+      function normName(str) {
+        return String(str === undefined || str === null ? '' : str)
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          .replace(/[أإآٱ]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/ة/g, 'ه')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      function getPrevYM(ym) {
+        const parts = String(ym || getCurrentYM()).split('-');
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10);
+        if (!Number.isFinite(y) || !Number.isFinite(m)) return '';
+        m -= 1;
+        if (m < 1) { m = 12; y -= 1; }
+        return y + '-' + String(m).padStart(2, '0');
+      }
+
+      // ملخص الغياب والعقوبات لموظف في شهر معين (YYYY-MM)
+      function getAttendanceSummary(empName, ym) {
+        const key = normName(empName);
+        let absDays = 0;
+        let penaltyCount = 0;
+        let penaltyTotal = 0;
+        if (!key || !ym) return { absDays: 0, penaltyCount: 0, penaltyTotal: 0 };
+
+        attendanceRecords.forEach(function (r) {
+          if (!r || normName(r.name) !== key) return;
+          if (String(r.date || '').substring(0, 7) !== ym) return;
+          if (r.status === 'غياب') {
+            absDays += 1;
+          } else if (r.status === 'عقوبة') {
+            penaltyCount += 1;
+            const amt = parseFloat(r.penaltyAmount);
+            if (Number.isFinite(amt)) penaltyTotal += amt;
+          }
+        });
+
+        return {
+          absDays: absDays,
+          penaltyCount: penaltyCount,
+          penaltyTotal: Math.round(penaltyTotal * 100) / 100
+        };
+      }
+
+      // تطبيق غياب/عقوبات الشهر السابق على أيام العمل وخانة العقوبات
+      // يُعاد التطبيق فقط عند تغيّر الشهر أو تغيّر بيانات الغياب، فلا تُلغى التعديلات اليدوية.
+      function syncAttendanceToState() {
+        if (!attendanceLoaded || !state || !Array.isArray(state.employees)) return false;
+        const prevYM = getPrevYM(state.currentMonth || getCurrentYM());
+        let changed = false;
+
+        state.employees.forEach(function (emp) {
+          const att = getAttendanceSummary(emp.name, prevYM);
+          const deductDays = att.absDays + (PENALTY_DEDUCTS_DAY ? att.penaltyCount : 0);
+          const sig = prevYM + '|' + deductDays + '|' + att.penaltyTotal;
+          if (emp.attSync === sig) return;
+
+          const hasData = deductDays > 0 || att.penaltyTotal > 0;
+          const hadPrevSync = !!emp.attSync;
+          if (hasData || hadPrevSync) {
+            emp.workDays = Math.max(0, WORK_DAYS_BASE - deductDays);
+            emp.penalty = att.penaltyTotal;
+          }
+          emp.attSync = sig;
+          changed = true;
+        });
+
+        return changed;
+      }
+
+      function makeNewEmployee(name) {
+        return {
+          id: uid('emp_'),
+          name: name,
+          role: 'موظف',
+          shares: 0,
+          baseSalary: 0,
+          prevSalary: 0,
+          workDays: 30,
+          socialSecurity: 0,
+          advance: 0,
+          penalty: 0,
+          notes: '',
+          signature: '',
+          attSync: '',
+          monthlyHistory: []
+        };
+      }
+
+      function getMissingHrEmployees() {
+        const existing = {};
+        (state.employees || []).forEach(function (e) { existing[normName(e.name)] = true; });
+        return hrEmployees.filter(function (n) { return !existing[normName(n)]; });
+      }
+
+      function updateHrUi() {
+        const dl = document.getElementById('hr-employees-list');
+        if (dl) {
+          dl.innerHTML = hrEmployees.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+        }
+        const st = document.getElementById('hr-import-status');
+        const btn = document.getElementById('btn-import-hr');
+        const missing = getMissingHrEmployees().length;
+        if (st) {
+          st.textContent = hrEmployees.length
+            ? 'أسماء الموارد البشرية: ' + hrEmployees.length + ' | غير المضافة هنا: ' + missing
+            : 'لا توجد أسماء موظفين في قائمة الموارد البشرية حالياً';
+        }
+        if (btn) btn.disabled = missing === 0;
+      }
+
+      function importHrEmployees() {
+        const missing = getMissingHrEmployees();
+        if (!missing.length) {
+          showToast('كل موظفي الموارد البشرية مضافون مسبقاً', 'info');
+          return;
+        }
+        missing.forEach(function (n) { state.employees.push(makeNewEmployee(n)); });
+        syncAttendanceToState();
+        saveState(state);
+        renderAll();
+        showToast('تم استيراد ' + missing.length + ' موظف — أكمل العنوان الوظيفي والأسهم والراتب من الجدول');
+      }
+
+      function subscribeToHrEmployees() {
+        if (!db) return;
+        onValue(ref(db, 'employees'), function (snapshot) {
+          const data = snapshot.val();
+          const seen = {};
+          hrEmployees = (data ? Object.values(data) : [])
+            .map(function (n) { return String(n === undefined || n === null ? '' : n).trim(); })
+            .filter(function (n) {
+              const k = normName(n);
+              if (!k || seen[k]) return false;
+              seen[k] = true;
+              return true;
+            });
+          updateHrUi();
+        }, function () {
+          const st = document.getElementById('hr-import-status');
+          if (st) st.textContent = 'تعذر قراءة أسماء الموظفين من Firebase';
+        });
+      }
+
+      function subscribeToAttendance() {
+        if (!db) return;
+        onValue(
+          ref(db, ATTENDANCE_DB_PATH),
+          function (snapshot) {
+            const data = snapshot.val();
+            attendanceRecords = data ? Object.values(data) : [];
+            attendanceLoaded = true;
+            if (syncAttendanceToState()) {
+              saveState(state);
+            }
+            renderAll();
+          },
+          function () {
+            const note = document.getElementById('attendance-notice');
+            if (note) note.textContent = 'تعذر قراءة سجلات الغياب والعقوبات من Firebase (تحقق من الصلاحيات).';
+          }
+        );
+      }
+
+      function computeCalculations(st) {
+        const s = st.sales;
+        const totalSales = Math.max(0, num(s.totalSales, 0));
+        const tier1Qty = Math.max(0, num(s.tier1Qty, 3000));
+        const tier1Rate = Math.max(0, num(s.tier1Rate, 104.801));
+        const tier2Rate = Math.max(0, num(s.tier2Rate, 104.801));
+
+        const tier1Sales = tier1Qty * tier1Rate;
+        const tier1Incentive = tier1Sales * TIER1_RATE;
+
+        const tier2Qty = Math.max(0, totalSales - tier1Qty);
+        const tier2Sales = tier2Qty * tier2Rate;
+        const tier2Incentive = tier2Sales * TIER2_RATE;
+
+        const combinedIncentives = tier1Incentive + tier2Incentive;
+        const unitSharePrice = combinedIncentives / SHARE_DENOMINATOR;
+
+        let totalShares = 0;
+        let totalBase = 0;
+        let totalEmpIncentives = 0;
+        let totalGross = 0;
+        let totalPrev = 0;
+        let totalWorkDaysSalary = 0;
+        let totalSocial = 0;
+        let totalAdvance = 0;
+        let totalPenalty = 0;
+        let totalNet = 0;
+
+        const rows = (st.employees || []).map(function (emp) {
+          const shares = Math.max(0, num(emp.shares, 0));
+          const baseSalary = Math.max(0, num(emp.baseSalary, 0));
+          const incentiveAmount = shares * unitSharePrice;
+          const grossSalary = baseSalary + incentiveAmount;
+          const prevSalary = Math.max(0, num(emp.prevSalary, 0));
+          const workDays = Math.max(0, num(emp.workDays, 30));
+          const workDaysSalary = (grossSalary / WORK_DAYS_BASE) * workDays;
+          const socialSecurity = Math.max(0, num(emp.socialSecurity, 0));
+          const advance = Math.max(0, num(emp.advance, 0));
+          const penalty = Math.max(0, num(emp.penalty, 0));
+          const netSalary = workDaysSalary - socialSecurity - advance - penalty;
+
+          totalShares += shares;
+          totalBase += baseSalary;
+          totalEmpIncentives += incentiveAmount;
+          totalGross += grossSalary;
+          totalPrev += prevSalary;
+          totalWorkDaysSalary += workDaysSalary;
+          totalSocial += socialSecurity;
+          totalAdvance += advance;
+          totalPenalty += penalty;
+          totalNet += netSalary;
+
+          return {
+            id: emp.id,
+            name: emp.name,
+            role: emp.role,
+            shares: shares,
+            sharePrice: unitSharePrice,
+            incentiveAmount: incentiveAmount,
+            baseSalary: baseSalary,
+            grossSalary: grossSalary,
+            prevSalary: prevSalary,
+            workDays: workDays,
+            workDaysSalary: workDaysSalary,
+            socialSecurity: socialSecurity,
+            advance: advance,
+            penalty: penalty,
+            netSalary: netSalary,
+            notes: emp.notes || '',
+            signature: emp.signature || '',
+            monthlyHistory: Array.isArray(emp.monthlyHistory) ? emp.monthlyHistory : []
+          };
+        });
+
+        return {
+          totalSales: totalSales,
+          tier1Qty: tier1Qty,
+          tier1Rate: tier1Rate,
+          tier1Sales: tier1Sales,
+          tier1Incentive: tier1Incentive,
+          tier2Qty: tier2Qty,
+          tier2Rate: tier2Rate,
+          tier2Sales: tier2Sales,
+          tier2Incentive: tier2Incentive,
+          combinedIncentives: combinedIncentives,
+          unitSharePrice: unitSharePrice,
+          rows: rows,
+          totals: {
+            shares: totalShares,
+            baseSalary: totalBase,
+            incentiveAmount: totalEmpIncentives,
+            grossSalary: totalGross,
+            prevSalary: totalPrev,
+            workDaysSalary: totalWorkDaysSalary,
+            socialSecurity: totalSocial,
+            advance: totalAdvance,
+            penalty: totalPenalty,
+            netSalary: totalNet
+          }
+        };
+      }
+
+      function showToast(message, type, onUndo) {
+        try {
+          const container = document.getElementById('toast-container');
+          if (!container) return;
+          const el = document.createElement('div');
+          el.className = 'toast-msg ' + (type || 'success');
+
+          const span = document.createElement('span');
+          span.textContent = message;
+          el.appendChild(span);
+
+          if (typeof onUndo === 'function') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-warning btn-sm';
+            btn.textContent = 'تراجع';
+            btn.addEventListener('click', function () {
+              if (el.parentNode) el.parentNode.removeChild(el);
+              onUndo();
+            });
+            el.appendChild(btn);
+          }
+
+          container.appendChild(el);
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 4200);
+        } catch (err) {
+          // تجاهل أخطاء التنبيه
+        }
+      }
+
+      /* =====================================================================
+         التبديل بين التبويبات الأربع
+         ===================================================================== */
+      function setActiveTab(tabName, persist) {
+        try {
+          const valid = ['dashboard', 'employees', 'payroll', 'history'];
+          const targetTab = valid.indexOf(tabName) !== -1 ? tabName : 'dashboard';
+          state.activeTab = targetTab;
+
+          const buttons = document.querySelectorAll('.tab-btn[data-tab]');
+          buttons.forEach(function (btn) {
+            const isMatch = btn.getAttribute('data-tab') === targetTab;
+            btn.classList.toggle('is-active', isMatch);
+            btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          });
+
+          const panels = document.querySelectorAll('.tab-panel[id^="panel-"]');
+          panels.forEach(function (panel) {
+            const isMatch = panel.id === 'panel-' + targetTab;
+            panel.classList.toggle('is-active', isMatch);
+          });
+
+          if (persist !== false) {
+            saveState(state);
+          }
+        } catch (err) {
+          // ضمان عدم توقف التبويب
+        }
+      }
+
+      /* =====================================================================
+         بناء جدول أفقي داخل الكارت أو السطر الموسع للموظف
+         ===================================================================== */
+      function buildHorizontalRowsForEmployee(empRow, calcUnitPrice) {
+        const ym = state.currentMonth || getCurrentYM();
+        const list = Array.isArray(empRow.monthlyHistory) && empRow.monthlyHistory.length
+          ? empRow.monthlyHistory
+          : [computeHistoryItemTotals({
+              monthYear: ym,
+              name: empRow.name,
+              role: empRow.role,
+              shares: empRow.shares,
+              sharePrice: calcUnitPrice,
+              baseSalary: empRow.baseSalary,
+              prevSalary: empRow.prevSalary,
+              workDays: empRow.workDays,
+              socialSecurity: empRow.socialSecurity,
+              advance: empRow.advance,
+              penalty: empRow.penalty,
+              notes: empRow.notes
+            }, calcUnitPrice)];
+
+        const trs = list.map(function (r) {
+          return (
+            '<tr>' +
+            '<td style="color:#93c5fd;font-weight:900;">' + esc(r.monthYear) + '</td>' +
+            '<td style="font-weight:900;">' + esc(empRow.name) + '</td>' +
+            '<td>' + esc(empRow.role || '—') + '</td>' +
+            '<td>' + fmt(r.shares, 0) + '</td>' +
+            '<td>' + fmt(r.sharePrice, 3) + '</td>' +
+            '<td style="color:#34d399;font-weight:900;">' + fmt(r.incentiveAmount, 2) + '</td>' +
+            '<td>' + fmt(r.baseSalary, 2) + '</td>' +
+            '<td style="color:#93c5fd;font-weight:900;">' + fmt(r.grossSalary, 2) + '</td>' +
+            '<td>' + fmt(r.prevSalary, 2) + '</td>' +
+            '<td>' + fmt(r.workDays, 0) + '</td>' +
+            '<td>' + fmt(r.workDaysSalary, 2) + '</td>' +
+            '<td>' + fmt(r.socialSecurity, 2) + '</td>' +
+            '<td>' + fmt(r.advance, 2) + '</td>' +
+            '<td>' + fmt(r.penalty, 2) + '</td>' +
+            '<td style="color:#34d399;font-weight:900;">' + fmt(r.netSalary, 2) + '</td>' +
+            '<td>' + esc(r.notes || '—') + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        return (
+          '<div class="inline-card-box">' +
+          '<div style="font-size:12px;font-weight:900;color:#93c5fd;margin-bottom:6px;">تفاصيل الموظف (' + esc(empRow.name) + ') — جدول أفقي</div>' +
+          '<div class="table-scroll" style="min-width:0;">' +
+          '<table class="sys-table" style="min-width:1180px;">' +
+          '<thead><tr>' +
+          '<th>الشهر/السنة</th>' +
+          '<th>الاسم الثلاثي</th>' +
+          '<th>العنوان الوظيفي</th>' +
+          '<th>عدد الأسهم</th>' +
+          '<th>سعر السهم</th>' +
+          '<th>مبلغ الحوافز</th>' +
+          '<th>الراتب الاسمي</th>' +
+          '<th>الراتب الكلي</th>' +
+          '<th>الراتب القديم</th>' +
+          '<th>أيام العمل</th>' +
+          '<th>راتب أيام العمل</th>' +
+          '<th>الضمان الاجتماعي</th>' +
+          '<th>السلف</th>' +
+          '<th>العقوبة</th>' +
+          '<th>صافي الراتب</th>' +
+          '<th>الملاحظات</th>' +
+          '</tr></thead>' +
+          '<tbody>' + trs + '</tbody>' +
+          '</table></div></div>'
+        );
+      }
+
+      /* =====================================================================
+         تحديث جميع الواجهات والرسوم البيانية والجداول
+         ===================================================================== */
+      function renderAll() {
+        try {
+          const calc = computeCalculations(state);
+
+          const monthInput = document.getElementById('current-month-input');
+          if (monthInput && monthInput.value !== state.currentMonth) {
+            monthInput.value = state.currentMonth;
+          }
+
+          const kpiSales = document.getElementById('kpi-total-sales');
+          const kpiSalesNote = document.getElementById('kpi-sales-note');
+          const kpiInc = document.getElementById('kpi-total-incentives');
+          const kpiIncNote = document.getElementById('kpi-incentives-note');
+          const kpiShare = document.getElementById('kpi-unit-share');
+          const kpiNet = document.getElementById('kpi-total-net');
+          const kpiEmpNote = document.getElementById('kpi-emp-count-note');
+
+          if (kpiSales) kpiSales.textContent = fmt(calc.tier1Sales + calc.tier2Sales, 2);
+          if (kpiSalesNote) kpiSalesNote.textContent = 'الكمية الكلية: ' + fmt(calc.totalSales, 0) + ' (فوق 3000: ' + fmt(calc.tier2Qty, 0) + ')';
+          if (kpiInc) kpiInc.textContent = fmt(calc.combinedIncentives, 2);
+          if (kpiIncNote) kpiIncNote.textContent = 'شريحة 1: ' + fmt(calc.tier1Incentive, 2) + ' | شريحة 2: ' + fmt(calc.tier2Incentive, 2);
+          if (kpiShare) kpiShare.textContent = fmt(calc.unitSharePrice, 3);
+          if (kpiNet) kpiNet.textContent = fmt(calc.totals.netSalary, 2);
+          if (kpiEmpNote) kpiEmpNote.textContent = calc.rows.length + ' موظف | إجمالي الأسهم: ' + fmt(calc.totals.shares, 0);
+
+          const salBars = document.getElementById('chart-salary-bars');
+          if (salBars) {
+            const maxSal = Math.max(1, calc.totals.netSalary, calc.totals.prevSalary, calc.totals.grossSalary);
+            const netPct = Math.min(100, Math.round((Math.max(0, calc.totals.netSalary) / maxSal) * 100));
+            const prevPct = Math.min(100, Math.round((Math.max(0, calc.totals.prevSalary) / maxSal) * 100));
+            const grossPct = Math.min(100, Math.round((Math.max(0, calc.totals.grossSalary) / maxSal) * 100));
+
+            salBars.innerHTML =
+              '<div class="bar-row"><div class="bar-meta"><span>إجمالي صافي الرواتب</span><span>' + fmt(calc.totals.netSalary, 2) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + netPct + '%;background:#10b981;"></div></div></div>' +
+              '<div class="bar-row"><div class="bar-meta"><span>إجمالي الراتب القديم (الشهر السابق)</span><span>' + fmt(calc.totals.prevSalary, 2) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + prevPct + '%;background:#3b82f6;"></div></div></div>' +
+              '<div class="bar-row" style="margin-bottom:0;"><div class="bar-meta"><span>إجمالي الراتب الكلي (الاسمي + الحوافز)</span><span>' + fmt(calc.totals.grossSalary, 2) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + grossPct + '%;background:#8b5cf6;"></div></div></div>';
+          }
+
+          const dedBars = document.getElementById('chart-deductions-bars');
+          if (dedBars) {
+            const totalDed = calc.totals.socialSecurity + calc.totals.advance + calc.totals.penalty;
+            const maxDed = Math.max(1, totalDed, calc.totals.socialSecurity, calc.totals.advance, calc.totals.penalty);
+            const socPct = Math.min(100, Math.round((calc.totals.socialSecurity / maxDed) * 100));
+            const advPct = Math.min(100, Math.round((calc.totals.advance / maxDed) * 100));
+            const penPct = Math.min(100, Math.round((calc.totals.penalty / maxDed) * 100));
+
+            dedBars.innerHTML =
+              '<div class="bar-row"><div class="bar-meta"><span>الضمان الاجتماعي</span><span>' + fmt(calc.totals.socialSecurity, 2) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + socPct + '%;background:#f59e0b;"></div></div></div>' +
+              '<div class="bar-row"><div class="bar-meta"><span>السلف</span><span>' + fmt(calc.totals.advance, 2) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + advPct + '%;background:#06b6d4;"></div></div></div>' +
+              '<div class="bar-row" style="margin-bottom:0;"><div class="bar-meta"><span>العقوبات</span><span>' + fmt(calc.totals.penalty, 2) + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + penPct + '%;background:#ef4444;"></div></div></div>';
+          }
+
+          const dashTbody = document.getElementById('dashboard-summary-tbody');
+          if (dashTbody) {
+            const summaryItems = [
+              ['المبيعات الكلية', 'إدخال يدوي', fmt(calc.totalSales, 2)],
+              ['الكمية المباعة لغاية 3000 — إجمالي المبيعات', 'الكمية المباعة لغاية 3000 × معدل البيع', fmt(calc.tier1Sales, 2)],
+              ['الكمية المباعة لغاية 3000 — الحوافز', 'إجمالي المبيعات × 1.8%', fmt(calc.tier1Incentive, 2)],
+              ['الكمية المباعة أكثر من 3000 — الكمية', 'إجمالي الكميات المباعة - 3000', fmt(calc.tier2Qty, 2)],
+              ['الكمية المباعة أكثر من 3000 — إجمالي المبيعات', 'الكمية المباعة أكثر من 3000 × معدل البيع', fmt(calc.tier2Sales, 2)],
+              ['الكمية المباعة أكثر من 3000 — الحوافز', 'إجمالي المبيعات × 1%', fmt(calc.tier2Incentive, 2)],
+              ['سعر السهم الواحد', 'مجموع الحوافز ÷ 190', fmt(calc.unitSharePrice, 3)],
+              ['إجمالي صافي الرواتب', 'مجموع (راتب أيام العمل - الضمان - السلف - العقوبة)', fmt(calc.totals.netSalary, 2)]
+            ];
+            dashTbody.innerHTML = summaryItems.map(function (it) {
+              return '<tr><td>' + esc(it[0]) + '</td><td style="color:#cbd5e1;">' + esc(it[1]) + '</td><td style="color:#34d399;font-weight:900;">' + esc(it[2]) + '</td></tr>';
+            }).join('');
+          }
+
+          const empBadge = document.getElementById('employees-total-badge');
+          if (empBadge) empBadge.textContent = 'عدد الموظفين: ' + calc.rows.length + ' | إجمالي الأسهم: ' + fmt(calc.totals.shares, 0);
+
+          const empTbody = document.getElementById('employees-tbody');
+          const empTfoot = document.getElementById('employees-tfoot');
+          if (empTbody) {
+            if (!calc.rows.length) {
+              empTbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#cbd5e1;">لا يوجد موظفون مضافون حالياً. استخدم النموذج أعلاه لإضافة موظف.</td></tr>';
+            } else {
+              empTbody.innerHTML = calc.rows.map(function (r, i) {
+                const isExpanded = !!expandedRows[r.id];
+                const histCount = Array.isArray(r.monthlyHistory) ? r.monthlyHistory.length : 0;
+                return (
+                  '<tr>' +
+                  '<td>' + (i + 1) + '</td>' +
+                  '<td>' +
+                  '<button type="button" class="emp-name-btn js-toggle-emp-row" data-id="' + esc(r.id) + '">' + esc(r.name) + ' ' + (isExpanded ? '▲' : '▼') + '</button> ' +
+                  '<button type="button" class="btn btn-info btn-sm js-open-emp-card" data-id="' + esc(r.id) + '">كارت الموظف (' + histCount + ')</button>' +
+                  (isExpanded ? buildHorizontalRowsForEmployee(r, calc.unitSharePrice) : '') +
+                  '</td>' +
+                  '<td><input type="text" class="mini-input wide js-emp-field" data-id="' + esc(r.id) + '" data-field="role" value="' + esc(r.role || '') + '" /></td>' +
+                  '<td><input type="number" step="1" min="0" class="mini-input js-emp-field" data-id="' + esc(r.id) + '" data-field="shares" value="' + esc(r.shares) + '" style="width:80px;" /></td>' +
+                  '<td><input type="number" step="0.01" min="0" class="mini-input js-emp-field" data-id="' + esc(r.id) + '" data-field="baseSalary" value="' + esc(r.baseSalary) + '" /></td>' +
+                  '<td style="color:#34d399;font-weight:900;">' + fmt(r.incentiveAmount, 2) + '</td>' +
+                  '<td class="no-print" style="white-space:nowrap;">' +
+                  '<button type="button" class="btn btn-neutral btn-sm js-toggle-emp-row" data-id="' + esc(r.id) + '">' + (isExpanded ? 'إخفاء' : 'تفاصيل') + '</button> ' +
+                  '<button type="button" class="btn btn-danger btn-sm js-delete-employee" data-id="' + esc(r.id) + '">حذف</button>' +
+                  '</td>' +
+                  '</tr>'
+                );
+              }).join('');
+            }
+          }
+          if (empTfoot) {
+            empTfoot.innerHTML =
+              '<tr>' +
+              '<td colspan="3">الإجمالي</td>' +
+              '<td>' + fmt(calc.totals.shares, 0) + '</td>' +
+              '<td>' + fmt(calc.totals.baseSalary, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.incentiveAmount, 2) + '</td>' +
+              '<td class="no-print">—</td>' +
+              '</tr>';
+          }
+
+          const setValIfNotFocused = function (id, val) {
+            const el = document.getElementById(id);
+            if (el && document.activeElement !== el) {
+              el.value = String(val);
+            }
+          };
+          setValIfNotFocused('total-sales-input', state.sales.totalSales);
+          setValIfNotFocused('tier1-qty-input', state.sales.tier1Qty);
+          setValIfNotFocused('tier1-rate-input', state.sales.tier1Rate);
+          setValIfNotFocused('tier2-rate-input', state.sales.tier2Rate);
+
+          const setText = function (id, txt) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = txt;
+          };
+
+          setText('tier1-sales-val', fmt(calc.tier1Sales, 2));
+          setText('tier1-incentive-val', fmt(calc.tier1Incentive, 2));
+          setText('tier2-qty-val', fmt(calc.tier2Qty, 2));
+          setText('tier2-sales-val', fmt(calc.tier2Sales, 2));
+          setText('tier2-incentive-val', fmt(calc.tier2Incentive, 2));
+          setText('combined-incentives-val', fmt(calc.combinedIncentives, 2));
+          setText('unit-share-price-val', fmt(calc.unitSharePrice, 3));
+
+          const payTbody = document.getElementById('payroll-tbody');
+          const payTfoot = document.getElementById('payroll-tfoot');
+          if (payTbody) {
+            if (!calc.rows.length) {
+              payTbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:20px;color:#cbd5e1;">لا يوجد موظفون في جدول الرواتب. أضف موظفاً من تبويب «الموظفون».</td></tr>';
+            } else {
+              const attPrevYM = getPrevYM(state.currentMonth || getCurrentYM());
+              payTbody.innerHTML = calc.rows.map(function (r) {
+                const isExpanded = !!expandedRows[r.id];
+                const att = attendanceLoaded ? getAttendanceSummary(r.name, attPrevYM) : null;
+                const absHint = att && att.absDays > 0 ? '<div class="att-hint">غياب ' + attPrevYM + ': ' + att.absDays + ' يوم</div>' : '';
+                const penHint = att && att.penaltyCount > 0 ? '<div class="att-hint">عقوبات ' + attPrevYM + ': ' + att.penaltyCount + ' (' + fmt(att.penaltyTotal, 2) + ')</div>' : '';
+                return (
+                  '<tr>' +
+                  '<td><button type="button" class="emp-name-btn js-toggle-emp-row" data-id="' + esc(r.id) + '">' + esc(r.name) + ' ' + (isExpanded ? '▲' : '▼') + '</button>' + (isExpanded ? buildHorizontalRowsForEmployee(r, calc.unitSharePrice) : '') + '</td>' +
+                  '<td style="color:#34d399;font-weight:900;">' + fmt(r.incentiveAmount, 2) + '</td>' +
+                  '<td>' + fmt(r.baseSalary, 2) + '</td>' +
+                  '<td style="color:#93c5fd;font-weight:900;">' + fmt(r.grossSalary, 2) + '</td>' +
+                  '<td><input type="number" step="0.01" min="0" class="mini-input js-pay-field" data-id="' + esc(r.id) + '" data-field="prevSalary" value="' + esc(r.prevSalary) + '" /></td>' +
+                  '<td><input type="number" step="1" min="0" max="31" class="mini-input js-pay-field" data-id="' + esc(r.id) + '" data-field="workDays" value="' + esc(r.workDays) + '" style="width:72px;" />' + absHint + '</td>' +
+                  '<td style="font-weight:900;">' + fmt(r.workDaysSalary, 2) + '</td>' +
+                  '<td><input type="number" step="0.01" min="0" class="mini-input js-pay-field" data-id="' + esc(r.id) + '" data-field="socialSecurity" value="' + esc(r.socialSecurity) + '" /></td>' +
+                  '<td><input type="number" step="0.01" min="0" class="mini-input js-pay-field" data-id="' + esc(r.id) + '" data-field="advance" value="' + esc(r.advance) + '" /></td>' +
+                  '<td><input type="number" step="0.01" min="0" class="mini-input js-pay-field" data-id="' + esc(r.id) + '" data-field="penalty" value="' + esc(r.penalty) + '" />' + penHint + '</td>' +
+                  '<td style="color:' + (r.netSalary >= 0 ? '#34d399' : '#f87171') + ';font-weight:900;">' + fmt(r.netSalary, 2) + '</td>' +
+                  '<td><input type="text" class="mini-input wide js-pay-field" data-id="' + esc(r.id) + '" data-field="notes" value="' + esc(r.notes) + '" placeholder="ملاحظات..." /></td>' +
+                  '<td><input type="text" class="mini-input js-pay-field" data-id="' + esc(r.id) + '" data-field="signature" value="' + esc(r.signature) + '" placeholder="التوقيع" /></td>' +
+                  '</tr>'
+                );
+              }).join('');
+            }
+          }
+          if (payTfoot) {
+            payTfoot.innerHTML =
+              '<tr>' +
+              '<td>الإجمالي</td>' +
+              '<td>' + fmt(calc.totals.incentiveAmount, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.baseSalary, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.grossSalary, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.prevSalary, 2) + '</td>' +
+              '<td>—</td>' +
+              '<td>' + fmt(calc.totals.workDaysSalary, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.socialSecurity, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.advance, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.penalty, 2) + '</td>' +
+              '<td>' + fmt(calc.totals.netSalary, 2) + '</td>' +
+              '<td colspan="2">—</td>' +
+              '</tr>';
+          }
+
+          renderHistoryTab(calc.unitSharePrice);
+
+          if (activeCardEmpId) {
+            renderEmployeeCardModal(activeCardEmpId, calc.unitSharePrice);
+          }
+
+          const attNote = document.getElementById('attendance-notice');
+          if (attNote) {
+            const curYM = state.currentMonth || getCurrentYM();
+            const pYM = getPrevYM(curYM);
+            attNote.textContent = attendanceLoaded
+              ? 'تُحتسب أيام العمل وعقوبات شهر (' + curYM + ') تلقائياً من سجلات الغياب والعقوبات لشهر (' + pYM + '): كل يوم غياب يُخصم من 30 يوماً، ومبالغ العقوبات تُسجَّل في خانة العقوبات. يمكنك تعديل الخانتين يدوياً بعد ذلك.'
+              : 'جاري تحميل سجلات الغياب والعقوبات من قاعدة البيانات...';
+          }
+
+          updateHrUi();
+
+          const statusEl = document.getElementById('footer-status');
+          if (statusEl) {
+            statusEl.textContent = 'الموظفون: ' + calc.rows.length + ' | السجلات المحفوظة: ' + (state.salaryHistory ? state.salaryHistory.length : 0);
+          }
+        } catch (err) {
+          // حماية العرض
+        }
+      }
+
+      function getFilteredHistory(unitSharePrice) {
+        const mSel = document.getElementById('filter-month');
+        const ySel = document.getElementById('filter-year');
+        const qInp = document.getElementById('filter-search');
+
+        const fMonth = mSel ? mSel.value : 'ALL';
+        const fYear = ySel ? ySel.value : 'ALL';
+        const fQuery = qInp ? String(qInp.value || '').trim().toLowerCase() : '';
+
+        return (state.salaryHistory || [])
+          .map(function (item) {
+            return computeHistoryItemTotals(item, unitSharePrice);
+          })
+          .filter(function (item) {
+            const parts = String(item.monthYear || '').split('-');
+            const y = parts[0] || '';
+            const m = parts[1] || '';
+            if (fYear !== 'ALL' && y !== fYear) return false;
+            if (fMonth !== 'ALL' && m !== fMonth) return false;
+            if (fQuery && String(item.name || '').toLowerCase().indexOf(fQuery) === -1) return false;
+            return true;
+          });
+      }
+
+      function renderHistoryTab(unitSharePrice) {
+        const tbody = document.getElementById('history-tbody');
+        const tfoot = document.getElementById('history-tfoot');
+        const netEl = document.getElementById('history-filtered-net');
+        const cntEl = document.getElementById('history-filtered-count');
+        if (!tbody) return;
+
+        const filtered = getFilteredHistory(unitSharePrice);
+
+        let sumIncentive = 0;
+        let sumBase = 0;
+        let sumGross = 0;
+        let sumPrev = 0;
+        let sumWorkSal = 0;
+        let sumSocial = 0;
+        let sumAdvance = 0;
+        let sumPenalty = 0;
+        let sumNet = 0;
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:20px;color:#cbd5e1;">لا توجد سجلات مطابقة للفلتر الحالي. اضغط «حفظ وإضافة» لترحيل بيانات الشهر.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map(function (r) {
+            sumIncentive += r.incentiveAmount;
+            sumBase += r.baseSalary;
+            sumGross += r.grossSalary;
+            sumPrev += r.prevSalary;
+            sumWorkSal += r.workDaysSalary;
+            sumSocial += r.socialSecurity;
+            sumAdvance += r.advance;
+            sumPenalty += r.penalty;
+            sumNet += r.netSalary;
+
+            return (
+              '<tr>' +
+              '<td style="color:#93c5fd;font-weight:900;">' + esc(r.monthYear) + '</td>' +
+              '<td style="font-weight:900;">' + esc(r.name) + '</td>' +
+              '<td>' + fmt(r.shares, 0) + '</td>' +
+              '<td style="color:#34d399;">' + fmt(r.incentiveAmount, 2) + '</td>' +
+              '<td>' + fmt(r.baseSalary, 2) + '</td>' +
+              '<td style="color:#93c5fd;font-weight:900;">' + fmt(r.grossSalary, 2) + '</td>' +
+              '<td>' + fmt(r.prevSalary, 2) + '</td>' +
+              '<td>' + fmt(r.workDays, 0) + '</td>' +
+              '<td>' + fmt(r.workDaysSalary, 2) + '</td>' +
+              '<td>' + fmt(r.socialSecurity, 2) + '</td>' +
+              '<td>' + fmt(r.advance, 2) + '</td>' +
+              '<td>' + fmt(r.penalty, 2) + '</td>' +
+              '<td style="color:#34d399;font-weight:900;">' + fmt(r.netSalary, 2) + '</td>' +
+              '<td>' + esc(r.notes || '—') + '</td>' +
+              '<td class="no-print" style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-warning btn-sm js-edit-hist" data-id="' + esc(r.id) + '">تعديل</button> ' +
+              '<button type="button" class="btn btn-info btn-sm js-print-hist" data-id="' + esc(r.id) + '">طباعة</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm js-del-hist" data-id="' + esc(r.id) + '">حذف</button>' +
+              '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        if (netEl) netEl.textContent = fmt(sumNet, 2);
+        if (cntEl) cntEl.textContent = filtered.length + ' سجل';
+
+        if (tfoot) {
+          tfoot.innerHTML =
+            '<tr>' +
+            '<td colspan="3">إجمالي المعروض (' + filtered.length + ')</td>' +
+            '<td>' + fmt(sumIncentive, 2) + '</td>' +
+            '<td>' + fmt(sumBase, 2) + '</td>' +
+            '<td>' + fmt(sumGross, 2) + '</td>' +
+            '<td>' + fmt(sumPrev, 2) + '</td>' +
+            '<td>—</td>' +
+            '<td>' + fmt(sumWorkSal, 2) + '</td>' +
+            '<td>' + fmt(sumSocial, 2) + '</td>' +
+            '<td>' + fmt(sumAdvance, 2) + '</td>' +
+            '<td>' + fmt(sumPenalty, 2) + '</td>' +
+            '<td>' + fmt(sumNet, 2) + '</td>' +
+            '<td colspan="2">—</td>' +
+            '</tr>';
+        }
+      }
+
+      /* =====================================================================
+         حفظ وإضافة الشهر الحالي إلى كارت كل موظف وإلى سجل الرواتب العام
+         ===================================================================== */
+      function saveAndAddCurrentMonth() {
+        try {
+          const calc = computeCalculations(state);
+          if (!calc.rows.length) {
+            showToast('لا يوجد موظفون لحفظ بيانات الشهر', 'error');
+            return;
+          }
+
+          const ym = state.currentMonth || getCurrentYM();
+          let addedCount = 0;
+
+          calc.rows.forEach(function (r) {
+            const empObj = (state.employees || []).find(function (e) { return e.id === r.id; });
+            if (!empObj) return;
+
+            const rowId = uid('m_');
+            const newHistRow = computeHistoryItemTotals({
+              id: rowId,
+              monthYear: ym,
+              name: r.name,
+              role: r.role,
+              shares: r.shares,
+              sharePrice: calc.unitSharePrice,
+              baseSalary: r.baseSalary,
+              prevSalary: r.prevSalary,
+              workDays: r.workDays,
+              socialSecurity: r.socialSecurity,
+              advance: r.advance,
+              penalty: r.penalty,
+              notes: r.notes
+            }, calc.unitSharePrice);
+
+            if (!Array.isArray(empObj.monthlyHistory)) {
+              empObj.monthlyHistory = [];
+            }
+            empObj.monthlyHistory.unshift(newHistRow);
+
+            state.salaryHistory.unshift(Object.assign({}, newHistRow, {
+              empId: empObj.id
+            }));
+            addedCount++;
+          });
+
+          saveState(state);
+          renderAll();
+
+          const addedItems = calc.rows.map(function (r) {
+            return Object.assign({}, r, { monthYear: ym });
+          });
+
+          openPrintModal(
+            'واجهة التفاصيل والسجل بعد الإضافة',
+            'تمت الإضافة لـ ' + addedCount + ' موظف — التفاصيل في الأعلى والسجل في الأسفل على ورقة A4',
+            buildCombinedA4SheetHTML({
+              title: 'كشف التفاصيل والسجل المضاف',
+              subtitle: 'واجهة التفاصيل في الأعلى والسجل الموجود في الأسفل بشكل كامل (A4)',
+              monthYear: ym,
+              items: addedItems,
+              showNameCol: true,
+              includeSignatureCol: true,
+              bottomHeading: 'سجل الرواتب والحوافز المضاف (' + addedItems.length + ' موظف)'
+            })
+          );
+
+          showToast('تم حفظ وإضافة شهر (' + ym + ') لـ ' + addedCount + ' موظف');
+        } catch (err) {
+          showToast('تعذر إتمام عملية الحفظ والإضافة', 'error');
+        }
+      }
+
+      /* =====================================================================
+         حذف الموظف فوراً مع إمكانية التراجع
+         ===================================================================== */
+      function deleteEmployeeById(empId) {
+        try {
+          if (!empId) return;
+          const target = (state.employees || []).find(function (e) { return String(e.id) === String(empId); });
+          if (!target) return;
+
+          undoSnapshot = {
+            employees: JSON.parse(JSON.stringify(state.employees || []))
+          };
+
+          delete expandedRows[empId];
+          if (activeCardEmpId === empId) {
+            closeEmployeeCardModal();
+          }
+
+          state.employees = (state.employees || []).filter(function (e) { return String(e.id) !== String(empId); });
+
+          saveState(state);
+          renderAll();
+
+          showToast('تم حذف الموظف "' + target.name + '" من قائمة الموظفين', 'info', function () {
+            if (undoSnapshot) {
+              state.employees = undoSnapshot.employees;
+              undoSnapshot = null;
+              saveState(state);
+              renderAll();
+              showToast('تم التراجع عن الحذف');
+            }
+          });
+        } catch (err) {
+          showToast('حدث خطأ أثناء حذف الموظف', 'error');
+        }
+      }
+
+      /* =====================================================================
+         كارت الموظف وتعديل/حذف/طباعة صفوف الأشهر
+         ===================================================================== */
+      function openEmployeeCardModal(empId) {
+        activeCardEmpId = empId;
+        const calc = computeCalculations(state);
+        renderEmployeeCardModal(empId, calc.unitSharePrice);
+        const modal = document.getElementById('emp-card-modal');
+        if (modal) modal.classList.add('is-open');
+      }
+
+      function closeEmployeeCardModal() {
+        activeCardEmpId = null;
+        const modal = document.getElementById('emp-card-modal');
+        if (modal) modal.classList.remove('is-open');
+      }
+
+      function renderEmployeeCardModal(empId, unitSharePrice) {
+        const emp = (state.employees || []).find(function (e) { return e.id === empId; });
+        const tbody = document.getElementById('emp-card-tbody');
+        const titleEl = document.getElementById('emp-card-title');
+        const subEl = document.getElementById('emp-card-sub');
+        if (!emp || !tbody) return;
+
+        if (titleEl) titleEl.textContent = 'كارت الموظف: ' + emp.name;
+        if (subEl) subEl.textContent = 'العنوان الوظيفي: ' + (emp.role || '—') + ' | عدد الأسهم: ' + fmt(emp.shares, 0);
+
+        const rows = Array.isArray(emp.monthlyHistory) ? emp.monthlyHistory : [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;padding:20px;color:#cbd5e1;">لا توجد أشهر مسجلة لهذا الموظف بعد. اضغط «حفظ وإضافة» لإضافة صف شهري.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (rawR) {
+          const r = computeHistoryItemTotals(Object.assign({}, rawR, { name: emp.name, role: emp.role }), unitSharePrice);
+          return (
+            '<tr>' +
+            '<td style="color:#93c5fd;font-weight:900;">' + esc(r.monthYear) + '</td>' +
+            '<td style="font-weight:900;">' + esc(emp.name) + '</td>' +
+            '<td>' + esc(emp.role || '—') + '</td>' +
+            '<td>' + fmt(r.shares, 0) + '</td>' +
+            '<td>' + fmt(r.sharePrice, 3) + '</td>' +
+            '<td style="color:#34d399;font-weight:900;">' + fmt(r.incentiveAmount, 2) + '</td>' +
+            '<td>' + fmt(r.baseSalary, 2) + '</td>' +
+            '<td style="color:#93c5fd;font-weight:900;">' + fmt(r.grossSalary, 2) + '</td>' +
+            '<td>' + fmt(r.prevSalary, 2) + '</td>' +
+            '<td>' + fmt(r.workDays, 0) + '</td>' +
+            '<td>' + fmt(r.workDaysSalary, 2) + '</td>' +
+            '<td>' + fmt(r.socialSecurity, 2) + '</td>' +
+            '<td>' + fmt(r.advance, 2) + '</td>' +
+            '<td>' + fmt(r.penalty, 2) + '</td>' +
+            '<td style="color:#34d399;font-weight:900;">' + fmt(r.netSalary, 2) + '</td>' +
+            '<td>' + esc(r.notes || '—') + '</td>' +
+            '<td style="white-space:nowrap;">' +
+            '<button type="button" class="btn btn-warning btn-sm js-edit-emp-row" data-emp-id="' + esc(emp.id) + '" data-row-id="' + esc(r.id) + '">تعديل</button> ' +
+            '<button type="button" class="btn btn-info btn-sm js-print-emp-row" data-emp-id="' + esc(emp.id) + '" data-row-id="' + esc(r.id) + '">طباعة</button> ' +
+            '<button type="button" class="btn btn-danger btn-sm js-del-emp-row" data-emp-id="' + esc(emp.id) + '" data-row-id="' + esc(r.id) + '">حذف</button>' +
+            '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function openEditModal(ctx) {
+        editContext = ctx;
+        const calc = computeCalculations(state);
+        const item = computeHistoryItemTotals(ctx.item, calc.unitSharePrice);
+
+        document.getElementById('edit-row-title').textContent = 'تعديل سجل (' + (ctx.empName || item.name) + ') — ' + item.monthYear;
+        document.getElementById('edit-month-year').value = item.monthYear;
+        document.getElementById('edit-shares').value = item.shares;
+        document.getElementById('edit-share-price').value = item.sharePrice;
+        document.getElementById('edit-base-salary').value = item.baseSalary;
+        document.getElementById('edit-prev-salary').value = item.prevSalary;
+        document.getElementById('edit-work-days').value = item.workDays;
+        document.getElementById('edit-social').value = item.socialSecurity;
+        document.getElementById('edit-advance').value = item.advance;
+        document.getElementById('edit-penalty').value = item.penalty;
+        document.getElementById('edit-notes').value = item.notes || '';
+
+        document.getElementById('edit-row-modal').classList.add('is-open');
+      }
+
+      function closeEditModal() {
+        editContext = null;
+        document.getElementById('edit-row-modal').classList.remove('is-open');
+      }
+
+      function deleteEmployeeMonthlyRow(empId, rowId) {
+        const emp = (state.employees || []).find(function (e) { return e.id === empId; });
+        if (!emp || !Array.isArray(emp.monthlyHistory)) return;
+        const target = emp.monthlyHistory.find(function (r) { return r.id === rowId; });
+        emp.monthlyHistory = emp.monthlyHistory.filter(function (r) { return r.id !== rowId; });
+        if (target) {
+          state.salaryHistory = (state.salaryHistory || []).filter(function (h) {
+            return !(h.id === rowId || (h.monthYear === target.monthYear && h.name === emp.name && Math.abs(num(h.netSalary) - num(target.netSalary)) < 0.01));
+          });
+        }
+        saveState(state);
+        renderAll();
+        showToast('تم حذف الصف الشهري');
+      }
+
+      function deleteGlobalHistoryRow(histId) {
+        const target = (state.salaryHistory || []).find(function (h) { return h.id === histId; });
+        state.salaryHistory = (state.salaryHistory || []).filter(function (h) { return h.id !== histId; });
+        if (target) {
+          (state.employees || []).forEach(function (emp) {
+            if (Array.isArray(emp.monthlyHistory)) {
+              emp.monthlyHistory = emp.monthlyHistory.filter(function (r) {
+                return !(r.id === histId || (r.monthYear === target.monthYear && emp.name === target.name));
+              });
+            }
+          });
+        }
+        saveState(state);
+        renderAll();
+        showToast('تم حذف السجل من سجل الرواتب');
+      }
+
+      /* =====================================================================
+         الطباعة المنسقة (الأسماء وتفاصيلها فقط أو صف/سجل محدد)
+         ===================================================================== */
+      function formatTwoLineHeader(topWord, bottomWord) {
+        return '<span style="display:inline-block;line-height:1.25;text-align:center;">' +
+          esc(topWord) + '<br/>' + esc(bottomWord) +
+          '</span>';
+      }
+
+      function buildPrintTableHTML(items, showNameCol, includeSignatureCol) {
+        const columns = [
+          ...(showNameCol ? [{ header: esc('الاسم الثلاثي'), render: function (it) { return '<strong>' + esc(it.name || '') + '</strong>'; } }] : []),
+          { header: formatTwoLineHeader('العنوان', 'الوظيفي'), render: function (it) { return esc(it.role || '—'); } },
+          { header: formatTwoLineHeader('العدد', 'الأسهم'), render: function (it) { return fmt(it.shares, 0); } },
+          { header: formatTwoLineHeader('السعر', 'السهم'), render: function (it) { return fmt(it.sharePrice, 3); } },
+          { header: formatTwoLineHeader('المبلغ', 'الحوافز'), render: function (it) { return fmt(it.incentiveAmount, 2); } },
+          { header: formatTwoLineHeader('الراتب', 'الاسمي'), render: function (it) { return fmt(it.baseSalary, 2); } },
+          { header: formatTwoLineHeader('الراتب', 'الكلي'), render: function (it) { return '<strong>' + fmt(it.grossSalary, 2) + '</strong>'; } },
+          { header: formatTwoLineHeader('الراتب', 'القديم'), render: function (it) { return fmt(it.prevSalary, 2); } },
+          { header: formatTwoLineHeader('الأيام', 'العمل'), render: function (it) { return fmt(it.workDays, 0); } },
+          { header: formatTwoLineHeader('راتب', 'أيام العمل'), render: function (it) { return fmt(it.workDaysSalary, 2); } },
+          { header: formatTwoLineHeader('الضمان', 'اجتماعي'), render: function (it) { return fmt(it.socialSecurity, 2); } },
+          { header: esc('السلف'), render: function (it) { return fmt(it.advance, 2); } },
+          { header: esc('العقوبات'), render: function (it) { return fmt(it.penalty, 2); } },
+          { header: formatTwoLineHeader('صافي', 'الراتب'), render: function (it) { return '<strong>' + fmt(it.netSalary, 2) + '</strong>'; } },
+          { header: esc('الملاحظات'), render: function (it) { return esc(it.notes || '—'); } },
+          ...(includeSignatureCol ? [{ header: esc('التوقيع'), render: function (it) { return esc(it.signature || '—'); } }] : [])
+        ];
+
+        const ths = columns.map(function (col) { return '<th>' + col.header + '</th>'; }).join('');
+        const trs = items.map(function (it) {
+          const cells = columns.map(function (col) { return col.render(it); });
+          return '<tr>' + cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+        }).join('');
+
+        return '<table class="print-clean-table"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
+      }
+
+      function buildCombinedA4SheetHTML(options) {
+        const opts = options || {};
+        const calc = computeCalculations(state);
+        const items = Array.isArray(opts.items) ? opts.items : [];
+
+        let sumIncentive = 0;
+        let sumBase = 0;
+        let sumGross = 0;
+        let sumPrev = 0;
+        let sumWorkSal = 0;
+        let sumSocial = 0;
+        let sumAdvance = 0;
+        let sumPenalty = 0;
+        let sumNet = 0;
+        let sumShares = 0;
+
+        items.forEach(function (it) {
+          sumShares += num(it.shares, 0);
+          sumIncentive += num(it.incentiveAmount, 0);
+          sumBase += num(it.baseSalary, 0);
+          sumGross += num(it.grossSalary, 0);
+          sumPrev += num(it.prevSalary, 0);
+          sumWorkSal += num(it.workDaysSalary, 0);
+          sumSocial += num(it.socialSecurity, 0);
+          sumAdvance += num(it.advance, 0);
+          sumPenalty += num(it.penalty, 0);
+          sumNet += num(it.netSalary, 0);
+        });
+
+        const totalSalesVal = calc.tier1Sales + calc.tier2Sales;
+        const topDetailsHtml =
+          '<div class="a4-section-box">' +
+          '<div class="a4-section-heading">واجهة التفاصيل والمبيعات والحوافز والملخص</div>' +
+          '<div class="a4-kpi-grid">' +
+          '<div class="a4-kpi-item"><div class="a4-kpi-label">المبيعات الكلية (إدخال يدوي)</div><div class="a4-kpi-val">' + fmt(calc.totalSales, 2) + ' | إجمالي الشرائح: ' + fmt(totalSalesVal, 2) + '</div></div>' +
+          '<div class="a4-kpi-item"><div class="a4-kpi-label">مجموع الحوافز (الشريحتان)</div><div class="a4-kpi-val">' + fmt(calc.combinedIncentives, 2) + '</div></div>' +
+          '<div class="a4-kpi-item"><div class="a4-kpi-label">سعر السهم الواحد (÷ 190)</div><div class="a4-kpi-val">' + fmt(calc.unitSharePrice, 3) + '</div></div>' +
+          '<div class="a4-kpi-item"><div class="a4-kpi-label">إجمالي صافي الرواتب المعروضة</div><div class="a4-kpi-val">' + fmt(sumNet, 2) + ' (' + items.length + ' سجل)</div></div>' +
+          '</div>' +
+          '<div class="a4-tiers-grid">' +
+          '<div class="a4-tier-box">' +
+          '<div class="a4-tier-title">الشريحة الأولى — الكمية المباعة لغاية 3000</div>' +
+          '<div class="a4-kv-list">' +
+          '<div>الكمية المباعة لغاية 3000: <strong>' + fmt(calc.tier1Qty, 2) + '</strong></div>' +
+          '<div>معدل البيع: <strong>' + fmt(calc.tier1Rate, 3) + '</strong></div>' +
+          '<div>إجمالي المبيعات (الكمية × المعدل): <strong>' + fmt(calc.tier1Sales, 2) + '</strong></div>' +
+          '<div>الحوافز (1.8%): <strong>' + fmt(calc.tier1Incentive, 2) + '</strong></div>' +
+          '</div></div>' +
+          '<div class="a4-tier-box">' +
+          '<div class="a4-tier-title">الكمية المباعة أكثر من 3000</div>' +
+          '<div class="a4-kv-list">' +
+          '<div>الكمية أكثر من 3000 (الكلية - 3000): <strong>' + fmt(calc.tier2Qty, 2) + '</strong></div>' +
+          '<div>معدل البيع: <strong>' + fmt(calc.tier2Rate, 3) + '</strong></div>' +
+          '<div>إجمالي المبيعات (الكمية × المعدل): <strong>' + fmt(calc.tier2Sales, 2) + '</strong></div>' +
+          '<div>الحوافز (1%): <strong>' + fmt(calc.tier2Incentive, 2) + '</strong></div>' +
+          '</div></div>' +
+          '</div>' +
+          '<div class="a4-kv-list" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px;padding-top:6px;border-top:1px solid #cbd5e1;">' +
+          '<div>إجمالي الأسهم: <strong>' + fmt(sumShares, 0) + '</strong></div>' +
+          '<div>إجمالي الحوافز: <strong>' + fmt(sumIncentive, 2) + '</strong></div>' +
+          '<div>إجمالي الراتب الاسمي: <strong>' + fmt(sumBase, 2) + '</strong></div>' +
+          '<div>إجمالي الراتب الكلي: <strong>' + fmt(sumGross, 2) + '</strong></div>' +
+          '<div>إجمالي راتب أيام العمل: <strong>' + fmt(sumWorkSal, 2) + '</strong></div>' +
+          '<div>إجمالي الراتب القديم: <strong>' + fmt(sumPrev, 2) + '</strong></div>' +
+          '<div>إجمالي الضمان: <strong>' + fmt(sumSocial, 2) + '</strong></div>' +
+          '<div>إجمالي السلف: <strong>' + fmt(sumAdvance, 2) + '</strong></div>' +
+          '<div>إجمالي العقوبات: <strong>' + fmt(sumPenalty, 2) + '</strong></div>' +
+          '<div>إجمالي صافي الراتب: <strong>' + fmt(sumNet, 2) + '</strong></div>' +
+          '</div>' +
+          '</div>';
+
+        const bottomTableHtml =
+          '<div class="a4-section-box" style="margin-bottom:0;">' +
+          '<div class="a4-section-heading">' + esc(opts.bottomHeading || 'السجل التفصيلي الكامل') + '</div>' +
+          buildPrintTableHTML(items, opts.showNameCol !== false, !!opts.includeSignatureCol) +
+          '</div>';
+
+        return (
+          '<div class="a4-print-sheet">' +
+          '<div class="a4-print-banner">' +
+          '<div>' +
+          '<h3 class="a4-print-title">' + esc(opts.title || 'كشف الرواتب والحوافز — ورقة A4') + '</h3>' +
+          '<p class="a4-print-sub">' + esc(opts.subtitle || 'واجهة التفاصيل في الأعلى والسجل الكامل في الأسفل على ورقة A4') + '</p>' +
+          '</div>' +
+          '<div style="font-size:11px;font-weight:800;color:#334155;">مقاس الطباعة: A4</div>' +
+          '</div>' +
+          topDetailsHtml +
+          bottomTableHtml +
+          '</div>'
+        );
+      }
+
+      function openPrintModal(title, sub, tableHtml) {
+        document.getElementById('print-modal-title').textContent = title || 'معاينة الطباعة';
+        document.getElementById('print-modal-sub').textContent = sub || 'جدول منسق لورقة A4';
+        document.getElementById('print-modal-body').innerHTML = tableHtml || '';
+        document.getElementById('print-modal').classList.add('is-open');
+      }
+
+      function closePrintModal() {
+        document.getElementById('print-modal').classList.remove('is-open');
+      }
+
+      function printEmployeesOnlyTable() {
+        const calc = computeCalculations(state);
+        if (!calc.rows.length) {
+          showToast('لا يوجد موظفون لطباعتهم', 'error');
+          return;
+        }
+        const ym = state.currentMonth || getCurrentYM();
+        const items = calc.rows.map(function (r) {
+          return Object.assign({}, r, { monthYear: ym });
+        });
+        openPrintModal(
+          'واجهة التفاصيل والسجل الكامل',
+          'عرض ورقة A4: التفاصيل في الأعلى والسجل في الأسفل بدون حذف أي عمود أو معلومة',
+          buildCombinedA4SheetHTML({
+            title: 'برنامج الرواتب والحوافز',
+            subtitle: 'واجهة التفاصيل في الأعلى والسجل الكامل في الأسفل (A4)',
+            monthYear: ym,
+            items: items,
+            showNameCol: true,
+            includeSignatureCol: true,
+            bottomHeading: 'سجل الرواتب والحوافز التفصيلي (' + items.length + ' موظف)'
+          })
+        );
+      }
+
+      function triggerActualPrint(html) {
+        const target = document.getElementById('print-target');
+        if (!target) {
+          window.print();
+          return;
+        }
+        target.innerHTML = html;
+        document.body.classList.add('is-printing-sheet');
+        try {
+          window.print();
+        } finally {
+          setTimeout(function () {
+            document.body.classList.remove('is-printing-sheet');
+            target.innerHTML = '';
+          }, 300);
+        }
+      }
+
+      /* =====================================================================
+         ربط الأحداث وتهيئة النظام فوراً
+         ===================================================================== */
+      function bindEvents() {
+        try {
+          document.addEventListener('click', function (ev) {
+            const target = ev.target;
+            if (!target || !target.closest) return;
+
+            const tabBtn = target.closest('.tab-btn[data-tab]');
+            if (tabBtn) {
+              ev.preventDefault();
+              setActiveTab(tabBtn.getAttribute('data-tab'), true);
+              return;
+            }
+
+            const delEmpBtn = target.closest('.js-delete-employee');
+            if (delEmpBtn) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              deleteEmployeeById(delEmpBtn.getAttribute('data-id'));
+              return;
+            }
+
+            const toggleRowBtn = target.closest('.js-toggle-emp-row');
+            if (toggleRowBtn) {
+              ev.preventDefault();
+              const id = toggleRowBtn.getAttribute('data-id');
+              if (id) {
+                expandedRows[id] = !expandedRows[id];
+                renderAll();
+              }
+              return;
+            }
+
+            const openCardBtn = target.closest('.js-open-emp-card');
+            if (openCardBtn) {
+              ev.preventDefault();
+              openEmployeeCardModal(openCardBtn.getAttribute('data-id'));
+              return;
+            }
+
+            const editEmpRowBtn = target.closest('.js-edit-emp-row');
+            if (editEmpRowBtn) {
+              const empId = editEmpRowBtn.getAttribute('data-emp-id');
+              const rowId = editEmpRowBtn.getAttribute('data-row-id');
+              const emp = (state.employees || []).find(function (e) { return e.id === empId; });
+              const row = emp && Array.isArray(emp.monthlyHistory) ? emp.monthlyHistory.find(function (r) { return r.id === rowId; }) : null;
+              if (emp && row) {
+                openEditModal({ source: 'employee', empId: empId, rowId: rowId, empName: emp.name, role: emp.role, item: row });
+              }
+              return;
+            }
+
+            const delEmpRowBtn = target.closest('.js-del-emp-row');
+            if (delEmpRowBtn) {
+              deleteEmployeeMonthlyRow(delEmpRowBtn.getAttribute('data-emp-id'), delEmpRowBtn.getAttribute('data-row-id'));
+              return;
+            }
+
+            const printEmpRowBtn = target.closest('.js-print-emp-row');
+            if (printEmpRowBtn) {
+              const empId = printEmpRowBtn.getAttribute('data-emp-id');
+              const rowId = printEmpRowBtn.getAttribute('data-row-id');
+              const emp = (state.employees || []).find(function (e) { return e.id === empId; });
+              const row = emp && Array.isArray(emp.monthlyHistory) ? emp.monthlyHistory.find(function (r) { return r.id === rowId; }) : null;
+              if (emp && row) {
+                const calc = computeCalculations(state);
+                const computed = computeHistoryItemTotals(Object.assign({}, row, { name: emp.name, role: emp.role }), calc.unitSharePrice);
+                openPrintModal('طباعة شهر (' + computed.monthYear + ') — ' + emp.name, 'سجل شهري مفرد', buildPrintTableHTML([computed], true));
+              }
+              return;
+            }
+
+            const editHistBtn = target.closest('.js-edit-hist');
+            if (editHistBtn) {
+              const hId = editHistBtn.getAttribute('data-id');
+              const rec = (state.salaryHistory || []).find(function (h) { return h.id === hId; });
+              if (rec) {
+                openEditModal({ source: 'history', histId: hId, empName: rec.name, role: rec.role, item: rec });
+              }
+              return;
+            }
+
+            const delHistBtn = target.closest('.js-del-hist');
+            if (delHistBtn) {
+              deleteGlobalHistoryRow(delHistBtn.getAttribute('data-id'));
+              return;
+            }
+
+            const printHistBtn = target.closest('.js-print-hist');
+            if (printHistBtn) {
+              const hId = printHistBtn.getAttribute('data-id');
+              const rec = (state.salaryHistory || []).find(function (h) { return h.id === hId; });
+              if (rec) {
+                const calc = computeCalculations(state);
+                const computed = computeHistoryItemTotals(rec, calc.unitSharePrice);
+                openPrintModal('طباعة سجل الرواتب — ' + computed.name + ' (' + computed.monthYear + ')', 'بيانات السجل المحدد', buildPrintTableHTML([computed], true));
+              }
+              return;
+            }
+          });
+
+          ['total-sales-input', 'tier1-qty-input', 'tier1-rate-input', 'tier2-rate-input'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', function () {
+              state.sales.totalSales = Math.max(0, num(document.getElementById('total-sales-input').value, 0));
+              state.sales.tier1Qty = Math.max(0, num(document.getElementById('tier1-qty-input').value, 0));
+              state.sales.tier1Rate = Math.max(0, num(document.getElementById('tier1-rate-input').value, 0));
+              state.sales.tier2Rate = Math.max(0, num(document.getElementById('tier2-rate-input').value, 0));
+              saveState(state);
+              renderAll();
+            });
+          });
+
+          document.addEventListener('input', function (ev) {
+            const inp = ev.target;
+            if (!inp || !inp.classList || !inp.classList.contains('js-pay-field')) return;
+            const id = inp.getAttribute('data-id');
+            const field = inp.getAttribute('data-field');
+            const emp = (state.employees || []).find(function (e) { return e.id === id; });
+            if (!emp || !field) return;
+
+            if (field === 'notes' || field === 'signature') {
+              emp[field] = inp.value;
+            } else {
+              emp[field] = Math.max(0, num(inp.value, 0));
+            }
+            saveState(state);
+            renderAll();
+          });
+
+          document.addEventListener('change', function (ev) {
+            const inp = ev.target;
+            if (!inp || !inp.classList || !inp.classList.contains('js-emp-field')) return;
+            const emp = (state.employees || []).find(function (e) { return e.id === inp.getAttribute('data-id'); });
+            const field = inp.getAttribute('data-field');
+            if (!emp || !field) return;
+            if (field === 'role') {
+              emp.role = String(inp.value || '').trim() || 'موظف';
+            } else {
+              emp[field] = Math.max(0, num(inp.value, 0));
+            }
+            saveState(state);
+            renderAll();
+          });
+
+          const importHrBtn = document.getElementById('btn-import-hr');
+          if (importHrBtn) importHrBtn.addEventListener('click', importHrEmployees);
+
+          const addEmpForm = document.getElementById('add-employee-form');
+          if (addEmpForm) {
+            addEmpForm.addEventListener('submit', function (ev) {
+              ev.preventDefault();
+              const nameVal = String(document.getElementById('emp-name').value || '').trim();
+              const roleVal = String(document.getElementById('emp-role').value || '').trim();
+              const sharesVal = Math.max(0, num(document.getElementById('emp-shares').value, 0));
+              const baseVal = Math.max(0, num(document.getElementById('emp-base-salary').value, 0));
+
+              if (!nameVal) {
+                showToast('يرجى إدخال الاسم الثلاثي للموظف', 'error');
+                return;
+              }
+
+              state.employees.push({
+                id: uid('emp_'),
+                name: nameVal,
+                role: roleVal || 'موظف',
+                shares: sharesVal,
+                baseSalary: baseVal,
+                prevSalary: baseVal,
+                workDays: 30,
+                socialSecurity: 0,
+                advance: 0,
+                penalty: 0,
+                notes: '',
+                signature: '',
+                attSync: '',
+                monthlyHistory: []
+              });
+
+              syncAttendanceToState();
+              saveState(state);
+              addEmpForm.reset();
+              renderAll();
+              showToast('تمت إضافة الموظف "' + nameVal + '" بنجاح');
+            });
+          }
+
+          const clearEmpBtn = document.getElementById('btn-clear-emp-form');
+          if (clearEmpBtn && addEmpForm) {
+            clearEmpBtn.addEventListener('click', function () {
+              addEmpForm.reset();
+            });
+          }
+
+          const editForm = document.getElementById('edit-row-form');
+          if (editForm) {
+            editForm.addEventListener('submit', function (ev) {
+              ev.preventDefault();
+              if (!editContext) return;
+
+              const updatedRaw = {
+                id: editContext.item.id,
+                monthYear: String(document.getElementById('edit-month-year').value || '').trim() || getCurrentYM(),
+                name: editContext.empName || editContext.item.name || '',
+                role: editContext.role || editContext.item.role || '—',
+                shares: Math.max(0, num(document.getElementById('edit-shares').value, 0)),
+                sharePrice: Math.max(0, num(document.getElementById('edit-share-price').value, 0)),
+                baseSalary: Math.max(0, num(document.getElementById('edit-base-salary').value, 0)),
+                prevSalary: Math.max(0, num(document.getElementById('edit-prev-salary').value, 0)),
+                workDays: Math.max(0, num(document.getElementById('edit-work-days').value, 30)),
+                socialSecurity: Math.max(0, num(document.getElementById('edit-social').value, 0)),
+                advance: Math.max(0, num(document.getElementById('edit-advance').value, 0)),
+                penalty: Math.max(0, num(document.getElementById('edit-penalty').value, 0)),
+                notes: String(document.getElementById('edit-notes').value || '')
+              };
+
+              const computed = computeHistoryItemTotals(updatedRaw, updatedRaw.sharePrice);
+
+              if (editContext.source === 'employee') {
+                const emp = (state.employees || []).find(function (e) { return e.id === editContext.empId; });
+                if (emp && Array.isArray(emp.monthlyHistory)) {
+                  emp.monthlyHistory = emp.monthlyHistory.map(function (r) {
+                    return r.id === editContext.rowId ? computed : r;
+                  });
+                }
+              } else if (editContext.source === 'history') {
+                state.salaryHistory = (state.salaryHistory || []).map(function (h) {
+                  return h.id === editContext.histId ? Object.assign({}, computed, { empId: h.empId }) : h;
+                });
+              }
+
+              saveState(state);
+              closeEditModal();
+              renderAll();
+              showToast('تم حفظ التعديلات بنجاح');
+            });
+          }
+
+          ['filter-month', 'filter-year', 'filter-search'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', function () { renderAll(); });
+            el.addEventListener('change', function () { renderAll(); });
+          });
+
+          const monthInput = document.getElementById('current-month-input');
+          if (monthInput) {
+            monthInput.addEventListener('change', function () {
+              if (monthInput.value) {
+                state.currentMonth = monthInput.value;
+                syncAttendanceToState();
+                saveState(state);
+                renderAll();
+              }
+            });
+          }
+
+          ['btn-top-save-add', 'btn-payroll-save-add', 'btn-history-save-current'].forEach(function (id) {
+            const btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', saveAndAddCurrentMonth);
+          });
+
+          ['btn-top-print', 'btn-payroll-print', 'btn-dash-print-table'].forEach(function (id) {
+            const btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', printEmployeesOnlyTable);
+          });
+
+          const histPrintBtn = document.getElementById('btn-history-print');
+          if (histPrintBtn) {
+            histPrintBtn.addEventListener('click', function () {
+              const calc = computeCalculations(state);
+              const list = getFilteredHistory(calc.unitSharePrice);
+              if (!list.length) {
+                showToast('لا توجد سجلات معروضة لطباعتها', 'error');
+                return;
+              }
+              openPrintModal(
+                'طباعة سجل الرواتب — ورقة A4',
+                'عدد السجلات: ' + list.length + ' — التفاصيل في الأعلى والسجل في الأسفل',
+                buildCombinedA4SheetHTML({
+                  title: 'سجل الرواتب — ورقة A4',
+                  subtitle: 'واجهة التفاصيل في الأعلى والسجل في الأسفل (' + list.length + ' سجل)',
+                  monthYear: state.currentMonth || getCurrentYM(),
+                  items: list,
+                  showNameCol: true,
+                  includeSignatureCol: false,
+                  bottomHeading: 'سجل الرواتب (' + list.length + ' سجل)'
+                })
+              );
+            });
+          }
+
+          const printAllEmpRowsBtn = document.getElementById('btn-print-all-emp-rows');
+          if (printAllEmpRowsBtn) {
+            printAllEmpRowsBtn.addEventListener('click', function () {
+              if (!activeCardEmpId) return;
+              const emp = (state.employees || []).find(function (e) { return e.id === activeCardEmpId; });
+              if (!emp || !Array.isArray(emp.monthlyHistory) || !emp.monthlyHistory.length) {
+                showToast('لا توجد صفوف لهذا الموظف لطباعتها', 'error');
+                return;
+              }
+              const calc = computeCalculations(state);
+              const list = emp.monthlyHistory.map(function (r) {
+                return computeHistoryItemTotals(Object.assign({}, r, { name: emp.name, role: emp.role }), calc.unitSharePrice);
+              });
+              openPrintModal(
+                'جميع أشهر الموظف: ' + emp.name + ' — ورقة A4',
+                'عدد الأشهر: ' + list.length + ' — التفاصيل في الأعلى والسجل في الأسفل',
+                buildCombinedA4SheetHTML({
+                  title: 'كارت الموظف: ' + emp.name + ' — ورقة A4',
+                  subtitle: 'واجهة التفاصيل في الأعلى وسجل الأشهر في الأسفل (' + list.length + ' شهر)',
+                  monthYear: state.currentMonth || getCurrentYM(),
+                  items: list,
+                  showNameCol: true,
+                  includeSignatureCol: false,
+                  bottomHeading: 'سجل أشهر الموظف: ' + emp.name + ' (' + list.length + ' شهر)'
+                })
+              );
+            });
+          }
+
+          const resetBtn = document.getElementById('btn-top-reset');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              state = createDefaultState();
+              syncAttendanceToState();
+              saveState(state);
+              setActiveTab(state.activeTab, false);
+              renderAll();
+              showToast('تمت استعادة البيانات الافتراضية');
+            });
+          }
+
+          document.getElementById('btn-close-emp-card').addEventListener('click', closeEmployeeCardModal);
+          document.getElementById('btn-close-edit-row').addEventListener('click', closeEditModal);
+          document.getElementById('btn-cancel-edit-row').addEventListener('click', closeEditModal);
+          document.getElementById('btn-close-print-modal').addEventListener('click', closePrintModal);
+          document.getElementById('btn-close-print-modal-2').addEventListener('click', closePrintModal);
+
+          document.getElementById('btn-confirm-print-now').addEventListener('click', function () {
+            const bodyEl = document.getElementById('print-modal-body');
+            const html = bodyEl ? bodyEl.innerHTML : '';
+            closePrintModal();
+            if (html) {
+              triggerActualPrint(html);
+            } else {
+              window.print();
+            }
+          });
+
+          ['emp-card-modal', 'edit-row-modal', 'print-modal'].forEach(function (modalId) {
+            const m = document.getElementById(modalId);
+            if (!m) return;
+            m.addEventListener('click', function (ev) {
+              if (ev.target === m) {
+                m.classList.remove('is-open');
+                if (modalId === 'emp-card-modal') activeCardEmpId = null;
+                if (modalId === 'edit-row-modal') editContext = null;
+              }
+            });
+          });
+
+          document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+              closeEmployeeCardModal();
+              closeEditModal();
+              closePrintModal();
+            }
+          });
+        } catch (err) {
+          // تجنب توقف الربط
+        }
+      }
+
+      function initSystem() {
+        try {
+          bindEvents();
+          setActiveTab(state.activeTab || 'dashboard', false);
+          renderAll();
+          subscribeToFirebase();
+          subscribeToAttendance();
+          subscribeToHrEmployees();
+        } catch (err) {
+          renderAll();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSystem);
+      } else {
+        initSystem();
+      }
+      window.addEventListener('load', renderAll);
+    })();
+  </script>
+</body>
+</html>

@@ -1431,6 +1431,8 @@
       const ATTENDANCE_DB_PATH = 'records';
       // هل تُخصم أيام العقوبة أيضاً من أيام العمل؟ (افتراضياً: لا، العقوبة تُخصم كمبلغ فقط)
       const PENALTY_DEDUCTS_DAY = false;
+      // الشهر الذي تُقرأ منه الإجازات/الغياب: false = نفس الشهر المختار في البرنامج، true = الشهر السابق له
+      const ATT_USE_PREV_MONTH = false;
       let attendanceRecords = [];
       let attendanceLoaded = false;
       let hrEmployees = [];
@@ -1786,7 +1788,23 @@
         return y + '-' + String(m).padStart(2, '0');
       }
 
-      // ملخص الغياب والعقوبات لموظف في شهر معين (YYYY-MM)
+      function getAttMonth() {
+        const cur = state.currentMonth || getCurrentYM();
+        return ATT_USE_PREV_MONTH ? getPrevYM(cur) : cur;
+      }
+
+      // تحويل أي صيغة تاريخ (YYYY-MM-DD أو DD/MM/YYYY أو DD-MM-YYYY) إلى YYYY-MM
+      function dateToYM(d) {
+        const str = String(d === undefined || d === null ? '' : d).trim()
+          .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); });
+        let m = str.match(/^(\d{4})[-\/.](\d{1,2})/);
+        if (m) return m[1] + '-' + String(m[2]).padStart(2, '0');
+        m = str.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+        if (m) return m[3] + '-' + String(m[2]).padStart(2, '0');
+        return str.substring(0, 7);
+      }
+
+      // ملخص الغياب والإجازات والعقوبات لموظف في شهر معين (YYYY-MM)
       function getAttendanceSummary(empName, ym) {
         const key = normName(empName);
         let absDays = 0;
@@ -1796,10 +1814,11 @@
 
         attendanceRecords.forEach(function (r) {
           if (!r || normName(r.name) !== key) return;
-          if (String(r.date || '').substring(0, 7) !== ym) return;
-          if (r.status === 'غياب') {
+          if (dateToYM(r.date) !== ym) return;
+          const st = normName(r.status);
+          if (st.indexOf('غياب') !== -1 || st.indexOf('اجاز') !== -1) {
             absDays += 1;
-          } else if (r.status === 'عقوبة') {
+          } else if (st.indexOf('عقوب') !== -1) {
             penaltyCount += 1;
             const amt = parseFloat(r.penaltyAmount);
             if (Number.isFinite(amt)) penaltyTotal += amt;
@@ -1817,7 +1836,7 @@
       // يُعاد التطبيق فقط عند تغيّر الشهر أو تغيّر بيانات الغياب، فلا تُلغى التعديلات اليدوية.
       function syncAttendanceToState() {
         if (!attendanceLoaded || !state || !Array.isArray(state.employees)) return false;
-        const prevYM = getPrevYM(state.currentMonth || getCurrentYM());
+        const prevYM = getAttMonth();
         let changed = false;
 
         state.employees.forEach(function (emp) {
@@ -2321,11 +2340,11 @@
             if (!calc.rows.length) {
               payTbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:20px;color:#cbd5e1;">لا يوجد موظفون في جدول الرواتب. أضف موظفاً من تبويب «الموظفون».</td></tr>';
             } else {
-              const attPrevYM = getPrevYM(state.currentMonth || getCurrentYM());
+              const attPrevYM = getAttMonth();
               payTbody.innerHTML = calc.rows.map(function (r) {
                 const isExpanded = !!expandedRows[r.id];
                 const att = attendanceLoaded ? getAttendanceSummary(r.name, attPrevYM) : null;
-                const absHint = att && att.absDays > 0 ? '<div class="att-hint">غياب ' + attPrevYM + ': ' + att.absDays + ' يوم</div>' : '';
+                const absHint = att && att.absDays > 0 ? '<div class="att-hint">غياب/إجازة ' + attPrevYM + ': ' + att.absDays + ' يوم</div>' : '';
                 const penHint = att && att.penaltyCount > 0 ? '<div class="att-hint">عقوبات ' + attPrevYM + ': ' + att.penaltyCount + ' (' + fmt(att.penaltyTotal, 2) + ')</div>' : '';
                 return (
                   '<tr>' +

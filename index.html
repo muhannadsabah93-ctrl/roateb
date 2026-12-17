@@ -1497,9 +1497,12 @@
       function computeHistoryItemTotals(item, fallbackSharePrice) {
         const shares = Math.max(0, num(item.shares, 0));
         const sharePrice = item.sharePrice !== undefined ? Math.max(0, num(item.sharePrice, 0)) : Math.max(0, num(fallbackSharePrice, 0));
-        const incentiveAmount = item.incentiveAmount !== undefined && item.sharePrice === undefined
-          ? Math.max(0, num(item.incentiveAmount, 0))
-          : shares * sharePrice;
+        const hasIncOverride = item.incentiveOverride !== undefined && item.incentiveOverride !== null && item.incentiveOverride !== '';
+        const incentiveAmount = hasIncOverride
+          ? Math.max(0, num(item.incentiveOverride, 0))
+          : (item.incentiveAmount !== undefined && item.sharePrice === undefined
+            ? Math.max(0, num(item.incentiveAmount, 0))
+            : shares * sharePrice);
         const baseSalary = Math.max(0, num(item.baseSalary, 0));
         const grossSalary = baseSalary + incentiveAmount;
         const prevSalary = Math.max(0, num(item.prevSalary, 0));
@@ -1518,6 +1521,7 @@
           shares: shares,
           sharePrice: sharePrice,
           incentiveAmount: incentiveAmount,
+          incentiveOverride: hasIncOverride ? incentiveAmount : null,
           baseSalary: baseSalary,
           grossSalary: grossSalary,
           prevSalary: prevSalary,
@@ -1632,6 +1636,8 @@
                 role: (e && e.role) ? String(e.role).trim() : 'موظف',
                 shares: Math.max(0, num(e && e.shares, 0)),
                 baseSalary: Math.max(0, num(e && e.baseSalary, 0)),
+                incentiveOverride: (e && e.incentiveOverride !== undefined && e.incentiveOverride !== null && e.incentiveOverride !== '')
+                  ? Math.max(0, num(e.incentiveOverride, 0)) : null,
                 prevSalary: Math.max(0, num(e && e.prevSalary, 0)),
                 workDays: Math.max(0, num(e && e.workDays, 30)),
                 socialSecurity: Math.max(0, num(e && e.socialSecurity, 0)),
@@ -1958,7 +1964,9 @@
         const rows = (st.employees || []).map(function (emp) {
           const shares = Math.max(0, num(emp.shares, 0));
           const baseSalary = Math.max(0, num(emp.baseSalary, 0));
-          const incentiveAmount = shares * unitSharePrice;
+          const autoIncentive = shares * unitSharePrice;
+          const isIncentiveOverridden = emp.incentiveOverride !== undefined && emp.incentiveOverride !== null && emp.incentiveOverride !== '';
+          const incentiveAmount = isIncentiveOverridden ? Math.max(0, num(emp.incentiveOverride, 0)) : autoIncentive;
           const grossSalary = baseSalary + incentiveAmount;
           const prevSalary = Math.max(0, num(emp.prevSalary, 0));
           const workDays = Math.max(0, num(emp.workDays, 30));
@@ -1986,6 +1994,8 @@
             shares: shares,
             sharePrice: unitSharePrice,
             incentiveAmount: incentiveAmount,
+            autoIncentive: autoIncentive,
+            isIncentiveOverridden: isIncentiveOverridden,
             baseSalary: baseSalary,
             grossSalary: grossSalary,
             prevSalary: prevSalary,
@@ -2104,6 +2114,7 @@
               role: empRow.role,
               shares: empRow.shares,
               sharePrice: calcUnitPrice,
+              incentiveOverride: empRow.isIncentiveOverridden ? empRow.incentiveAmount : null,
               baseSalary: empRow.baseSalary,
               prevSalary: empRow.prevSalary,
               workDays: empRow.workDays,
@@ -2319,7 +2330,10 @@
                 return (
                   '<tr>' +
                   '<td><button type="button" class="emp-name-btn js-toggle-emp-row" data-id="' + esc(r.id) + '">' + esc(r.name) + ' ' + (isExpanded ? '▲' : '▼') + '</button>' + (isExpanded ? buildHorizontalRowsForEmployee(r, calc.unitSharePrice) : '') + '</td>' +
-                  '<td style="color:#34d399;font-weight:900;">' + fmt(r.incentiveAmount, 2) + '</td>' +
+                  '<td style="white-space:nowrap;">' +
+                  '<input type="number" step="0.01" min="0" class="mini-input js-incentive-field" data-id="' + esc(r.id) + '" value="' + esc(Number(r.incentiveAmount).toFixed(2)) + '" style="color:#34d399;font-weight:900;' + (r.isIncentiveOverridden ? 'border-color:#fbbf24;' : '') + '" title="يمكن تعديل المبلغ يدوياً" />' +
+                  (r.isIncentiveOverridden ? ' <button type="button" class="btn btn-neutral btn-sm no-print js-incentive-reset" data-id="' + esc(r.id) + '" title="إرجاع الحساب التلقائي (عدد الأسهم × سعر السهم): ' + esc(fmt(r.autoIncentive, 2)) + '">↺ تلقائي</button>' : '') +
+                  '</td>' +
                   '<td>' + fmt(r.baseSalary, 2) + '</td>' +
                   '<td style="color:#93c5fd;font-weight:900;">' + fmt(r.grossSalary, 2) + '</td>' +
                   '<td><input type="number" step="0.01" min="0" class="mini-input js-pay-field" data-id="' + esc(r.id) + '" data-field="prevSalary" value="' + esc(r.prevSalary) + '" /></td>' +
@@ -2511,6 +2525,7 @@
               role: r.role,
               shares: r.shares,
               sharePrice: calc.unitSharePrice,
+              incentiveOverride: r.isIncentiveOverridden ? r.incentiveAmount : null,
               baseSalary: r.baseSalary,
               prevSalary: r.prevSalary,
               workDays: r.workDays,
@@ -3028,6 +3043,28 @@
             } else {
               emp[field] = Math.max(0, num(inp.value, 0));
             }
+            saveState(state);
+            renderAll();
+          });
+
+          document.addEventListener('change', function (ev) {
+            const inp = ev.target;
+            if (!inp || !inp.classList || !inp.classList.contains('js-incentive-field')) return;
+            const emp = (state.employees || []).find(function (e) { return e.id === inp.getAttribute('data-id'); });
+            if (!emp) return;
+            const raw = String(inp.value || '').trim();
+            // حقل فارغ = العودة للحساب التلقائي
+            emp.incentiveOverride = raw === '' ? null : Math.max(0, num(raw, 0));
+            saveState(state);
+            renderAll();
+          });
+
+          document.addEventListener('click', function (ev) {
+            const btn = ev.target && ev.target.closest ? ev.target.closest('.js-incentive-reset') : null;
+            if (!btn) return;
+            const emp = (state.employees || []).find(function (e) { return e.id === btn.getAttribute('data-id'); });
+            if (!emp) return;
+            emp.incentiveOverride = null;
             saveState(state);
             renderAll();
           });
